@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Engineer Journey — Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2a6b; --ink2:#3a4590; --pink:#d4489b; --pinkline:#e58cc0;
+  --blue:#c9d3ef; --paper:#f8f8fc; --desk:#e9e8f1; --done:#2e8b57;
+  --lh:32px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--desk);color:var(--ink);font-family:"Kalam","Comic Sans MS","Segoe Print",cursive;font-size:19px;display:flex}
+button{font-family:inherit}
+
+/* ---------- sidebar ---------- */
+#side{width:300px;flex:none;height:100vh;overflow:auto;background:#fbfbfe;border-right:2px solid var(--pinkline);padding:18px 16px 40px;position:sticky;top:0}
+#side h1{font-size:26px;margin:0;color:var(--pink);font-weight:700;line-height:1.1}
+#side .sub{font-size:15px;color:var(--ink2);margin:4px 0 12px}
+#prog{height:10px;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;margin:6px 0 2px}
+#prog i{display:block;height:100%;background:var(--pink);width:0;transition:width .3s}
+#progt{font-size:14px;color:var(--ink2);margin-bottom:12px}
+#q{width:100%;font:inherit;font-size:16px;padding:6px 10px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);outline:none;margin-bottom:10px}
+.grp{font-size:15px;font-weight:700;color:var(--pink);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.toc{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;cursor:pointer;font-size:17px;line-height:1.25}
+.toc:hover{background:#eef0fb}
+.toc.on{background:var(--ink);color:#fff}
+.toc .n{width:24px;flex:none;text-align:right;opacity:.7;font-size:14px}
+.toc .ck{margin-left:auto;font-size:15px;color:var(--done)}
+.toc.on .ck{color:#9ff0c0}
+.toc.hide{display:none}
+#menu{display:none}
+
+/* ---------- page ---------- */
+#main{flex:1;height:100vh;overflow:auto;padding:28px 20px 80px}
+.page{position:relative;max-width:860px;margin:0 auto 36px;background:var(--paper);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 1px),var(--blue) calc(var(--lh) - 1px),var(--blue) var(--lh));
+  background-position:0 140px;box-shadow:0 2px 0 #d8d6e4,0 14px 40px rgba(31,42,107,.12);border-radius:4px;padding:0 48px 110px 110px;min-height:1100px}
+.page:before{content:"";position:absolute;left:78px;top:0;bottom:0;width:2px;background:var(--pinkline)}
+.page .topband{position:absolute;left:0;right:0;top:118px;height:6px;border-top:2px solid var(--pinkline);border-bottom:2px solid var(--pinkline)}
+.page .botband{position:absolute;left:0;right:0;bottom:64px;height:6px;border-top:2px solid var(--pinkline);border-bottom:2px solid var(--pinkline)}
+.hdr{height:140px;position:relative}
+.hdr .who{position:absolute;right:0;top:22px;color:var(--pink);font-size:24px;font-weight:700}
+.hdr .meta{position:absolute;right:0;top:58px;font-size:13px;color:var(--pink);line-height:20px;text-align:left;width:160px}
+.hdr .meta span{display:inline-block;border-bottom:1.5px solid var(--pinkline);width:110px;margin-left:6px;text-align:center;font-size:17px}
+.hdr .phase{position:absolute;left:0;top:30px;font-size:14px;color:var(--ink2);border:1.5px dashed var(--ink2);border-radius:20px;padding:2px 12px}
+.foot{position:absolute;right:48px;bottom:18px;font-weight:700;font-size:19px}
+.foot.l{left:110px;right:auto;font-weight:400;font-size:15px;color:var(--ink2)}
+
+h2.title{text-align:center;font-size:36px;margin:0 0 0;line-height:64px;font-weight:700}
+h2.title u{text-decoration-thickness:2px;text-underline-offset:6px}
+h3{font-size:25px;margin:20px 0 4px;line-height:var(--lh);font-weight:700}
+h3 u{text-decoration-thickness:1.5px;text-underline-offset:5px}
+p{margin:0;line-height:var(--lh)}
+.rule{border:2px solid var(--ink);border-radius:14px;padding:2px 16px;margin:8px 20px 4px;line-height:30px;display:block}
+ul{margin:0;padding-left:26px;line-height:var(--lh)}
+ul li{margin:0}
+ul li b{font-weight:700}
+
+/* diagrams */
+.diag{display:flex;gap:18px;margin:14px 0 6px;flex-wrap:wrap}
+.panel{flex:1 1 300px;border:2px dashed var(--ink2);border-radius:6px;padding:10px 12px 8px;background:rgba(248,248,252,.85);display:flex;flex-direction:column;align-items:center}
+.panel .pt{font-weight:700;font-size:21px;text-decoration:underline;text-underline-offset:4px;margin-bottom:8px}
+.panel .cap{font-size:16px;margin-top:8px;text-align:center;line-height:1.3;color:var(--ink2)}
+.row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 0}
+.box{border:2px solid var(--ink);border-radius:10px;padding:2px 10px;font-size:17px;line-height:1.3;background:#fff;text-align:center;white-space:nowrap}
+.box.hl{background:#fde8f3;border-color:var(--pink)}
+.box.dim{border-style:dashed;color:var(--ink2)}
+.arr{font-size:20px;padding:0 5px;color:var(--ink)}
+.down{font-size:20px;line-height:22px;text-align:center}
+.formula{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;font-size:21px;margin:6px 0}
+.loopnote{font-size:15px;color:var(--ink2);margin-top:2px}
+.tbl{border-collapse:collapse;margin:10px 0;font-size:17px;width:100%;background:rgba(255,255,255,.7)}
+.tbl td,.tbl th{border:1.5px solid var(--ink2);padding:3px 8px;line-height:1.3;text-align:left;vertical-align:top}
+.tbl th{font-weight:700}
+
+/* personal notes */
+.mine{margin-top:26px}
+.mine textarea{width:100%;min-height:128px;resize:vertical;border:none;outline:none;font:inherit;color:#7a2a5a;
+  background:transparent;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--blue) 31px,var(--blue) 32px);line-height:32px;padding:0}
+.donebtn{margin-top:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:20px;padding:2px 16px;font-size:17px;cursor:pointer}
+.donebtn.is{background:var(--done);border-color:var(--done);color:#fff}
+
+.nav{max-width:860px;margin:0 auto;display:flex;justify-content:space-between}
+.nav button{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:20px;padding:4px 18px;font-size:18px;cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.tools{max-width:860px;margin:0 auto 14px;display:flex;gap:10px;justify-content:flex-end}
+.tools button{border:1.5px solid var(--ink2);background:transparent;color:var(--ink2);border-radius:16px;padding:2px 12px;font-size:15px;cursor:pointer}
+
+@media (max-width:900px){
+  body{display:block}
+  #side{position:fixed;z-index:5;left:0;top:0;transform:translateX(-100%);transition:transform .25s;box-shadow:4px 0 20px rgba(0,0,0,.15)}
+  #side.open{transform:none}
+  #menu{display:block;position:fixed;z-index:6;left:10px;top:10px;border:2px solid var(--ink);background:#fff;border-radius:10px;font-size:18px;padding:2px 10px;color:var(--ink)}
+  .page{padding:0 16px 110px 44px}
+  .page:before{left:30px}
+  .foot.l{left:44px}
+  h2.title{font-size:28px;line-height:40px}
+  .box{white-space:normal}
+}
+@media print{
+  body{background:#fff;display:block}
+  #side,#menu,.nav,.tools,.donebtn{display:none!important}
+  #main{height:auto;overflow:visible;padding:0}
+  .page{box-shadow:none;margin:0;page-break-after:always;min-height:auto}
+  .mine textarea{min-height:0}
+}
+</style>
+</head>
+<body>
+<button id="menu" onclick="document.getElementById('side').classList.toggle('open')">☰ Pages</button>
+<aside id="side">
+  <h1>AI Engineer Journey</h1>
+  <div class="sub">From apps → to building models</div>
+  <div id="prog"><i></i></div>
+  <div id="progt"></div>
+  <input id="q" placeholder="Search notes… (/)" autocomplete="off">
+  <div id="toc"></div>
+</aside>
+<main id="main">
+  <div class="tools"><button onclick="printAll()">🖨 Print / Save all as PDF</button></div>
+  <div id="pageWrap"></div>
+  <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+</main>
+
+<script>
+/* ============ CONTENT ============
+   Track A = CampusX roadmap (ai-engineer-roadmap-2026.vercel.app)
+   Track B = model building additions (what the roadmap doesn't go deep on)
+*/
+const F = (...rows)=>({rows});           // flow helper
+const PAGES = [
+{ id:"start", grp:"Start Here", phase:"Read me first", title:"The Complete Path — AI Engineer + Model Builder",
+  what:["Two Tracks ?","Track A builds AI apps. Track B builds the models. The best people in AI do both."],
+  rule:"Rule #1 : build a project at every level. Watching is not learning.",
+  blocks:[
+    {h:"Track A — AI Engineering (the CampusX roadmap) :", diag:[{t:"16 levels · 7 phases", flow:F(
+      ["SWE Basics","LLM 101","LLM APIs","Prompting"],["RAG","Agents","Context Eng.","Evals"],["Security","System Design","LLMOps","Platforms"],["Multimodal","Fine-tuning","Projects","Interview"]), cap:"ship real AI products"}]},
+    {h:"Track B — Model Building (added for your goal) :", diag:[{t:"go deep", flow:F(
+      ["Math","PyTorch","Transformers","Pre-training"],["SFT + LoRA","DPO / GRPO","GPUs + Scale","Inference"]), cap:"train, tune and serve your own models", hl:true}]},
+  ],
+  facts:[["Order","Track A to ship fast. Track B in parallel, 1 hour every day."],["Proof","3–5 public projects + 1 model you trained and evaluated yourself."],["Daily","1 paper, 1 hour of code, 1 idea explained in your own words."]]
+},
+{ id:"review", grp:"Start Here", phase:"Roadmap review", title:"Roadmap Review — What's Great, What I Added",
+  what:["Verdict ?","The CampusX roadmap is excellent for AI Engineering (apps, RAG, agents, evals, LLMOps). It is light on building models."],
+  rule:"Your goal is \"best in AI\" — so you need both: ship products AND understand the weights.",
+  blocks:[
+    {h:"Already Great :", bullets:[["Order","software → LLMs → RAG → agents → evals → production. Correct."],["Projects","almost every level ends with a build. Keep that."],["Evals + Security","most roadmaps skip these. This one doesn't."],["Fine-tuning L13","\"a LoRA that beats a prompted baseline\" — perfect mindset."]]},
+    {h:"Gaps I Added (Track B) :", bullets:[["Math + PyTorch","backprop, autograd, training loops from scratch."],["Transformers","build GPT yourself, not just call an API."],["Pre-training","tokenizers, data pipelines, scaling laws."],["Post-training","SFT, DPO, RLHF, GRPO / reasoning RL."],["GPUs + Scale","CUDA mental model, FSDP, DeepSpeed, FlashAttention."],["Inference","KV cache, quantization, vLLM, speculative decoding."],["Research habit","read papers, reproduce results, write it up."]]},
+  ],
+  facts:[["Keep","all 16 CampusX levels as your spine."],["Add","Track B pages 3–10 of this notebook alongside them."],["Skip nothing","evals and security are what make you senior."]]
+},
+
+/* -------- Track B -------- */
+{ id:"math", grp:"Track B — Model Building", phase:"Track B · Foundations", title:"Math for AI — Only What You Need",
+  what:["Why Math ?","Every model is just matrices, gradients and probabilities. Know these 3 and nothing is magic."],
+  rule:"Rule #1 : learn math by coding it in NumPy, not by memorizing formulas.",
+  blocks:[
+    {h:"The Big Three :", bullets:[["Linear Algebra","vectors, matrix multiply, dot product = similarity."],["Calculus","derivatives, chain rule = how backprop works."],["Probability","softmax, cross-entropy loss, sampling."]]},
+    {h:"Gradient Descent :", diag:[
+      {t:"The Idea", svg:"curve", cap:"step opposite the slope"},
+      {t:"The Update", formula:"w ← w − lr × ∂Loss/∂w", flow:F(["Loss","Gradient","Update w"]), loop:"↺ repeat until loss is low"}]},
+  ],
+  facts:[["Learn","3Blue1Brown, Mathematics for ML book, Karpathy micrograd."],["Must know","matrix shapes, chain rule, log & exp, mean & variance."],["Test","can you code softmax and backprop by hand ?"]]
+},
+{ id:"pytorch", grp:"Track B — Model Building", phase:"Track B · Foundations", title:"Deep Learning + PyTorch",
+  what:["What is a Neural Network ?","Layers of weights that turn inputs into predictions, learned by reducing the loss."],
+  rule:"Rule #1 : first overfit one small batch. If you can't, something is broken.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["Tensor","an n-dimensional array that lives on CPU or GPU."],["Autograd","PyTorch records ops and computes gradients for you."],["Loss","one number that says how wrong the model is."],["Optimizer","AdamW updates weights using the gradients."],["Overfitting","great on train, bad on val. Fix: more data, dropout, weight decay."]]},
+    {h:"The Training Loop :", diag:[{t:"every step", flow:F(["Batch","Forward","Loss","Backward","Step"]), loop:"↺ back to next Batch", cap:"zero_grad() → model(x) → loss.backward() → optimizer.step()"}]},
+  ],
+  facts:[["Build","micrograd → MLP → CNN on MNIST, all from scratch."],["Learn","Karpathy Zero to Hero, fast.ai, d2l.ai."],["Track","train loss vs val loss on every run (Weights & Biases)."]]
+},
+{ id:"transformers", grp:"Track B — Model Building", phase:"Track B · Core", title:"Transformers — How LLMs Work",
+  what:["What is an LLM ?","A Transformer trained to predict the next token. Do that at huge scale and it learns language."],
+  rule:"Rule #1 : attention lets every token look at every earlier token.",
+  blocks:[
+    {h:"The Pipeline :", diag:[{t:"text in → token out", flow:F(["Text","Tokens","Embeddings","N × Blocks","Next token"]), cap:"generate = repeat, appending each new token"}]},
+    {h:"Attention :", diag:[
+      {t:"Q, K, V", flow:F(["Query","Key","Value"]), formula:"softmax(QKᵀ / √d) · V", cap:"\"who should I look at, and what do I take ?\""},
+      {t:"One Block", vflow:["Input","RMSNorm → Attention","+ residual","RMSNorm → MLP","+ residual"], cap:"stack this 12 to 100+ times"}]},
+  ],
+  facts:[["Paper","Attention Is All You Need (2017)."],["Build","Karpathy nanoGPT — a GPT from scratch, then GPT-2 (124M) reproduction."],["Modern","RoPE, GQA, SwiGLU, RMSNorm, KV cache, Mixture of Experts."]]
+},
+{ id:"pretrain", grp:"Track B — Model Building", phase:"Track B · Core", title:"Tokenizers + Pre-training",
+  what:["What is Pre-training ?","Train a Transformer on trillions of tokens to predict the next one. This is where knowledge comes from."],
+  rule:"Rule #1 : data quality beats model size. Garbage in, garbage model.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["Tokenizer (BPE)","merges frequent byte pairs into tokens. ~4 chars ≈ 1 token."],["Data pipeline","crawl → dedupe → filter quality → mix domains → shuffle."],["Scaling laws","more params + more data + more compute = lower loss, predictably."],["Chinchilla","~20 tokens per parameter is compute-optimal."],["Stability","warmup + cosine LR, grad clipping, bf16, watch for loss spikes."]]},
+    {h:"From Raw Web to Base Model :", diag:[{t:"the pipeline", flow:F(["Raw web","Dedupe + Filter","Tokenize"],["Pre-train","Base model"]), cap:"base model = knows a lot, follows nothing yet"}]},
+  ],
+  facts:[["Build","train your own BPE tokenizer (Karpathy minbpe)."],["Build","pre-train a ~100M model on FineWeb-Edu (nanoGPT / modded-nanogpt)."],["Read","Chinchilla, Llama 3 paper, FineWeb blog."]]
+},
+{ id:"finetune", grp:"Track B — Model Building", phase:"Track B · Post-training", title:"Fine-Tuning — SFT, LoRA, QLoRA",
+  what:["What is Fine-tuning ?","Continue training a pre-trained model on your own examples so it learns a format, style or skill."],
+  rule:"Rule #1 : try prompting + RAG first. Fine-tune only when evals prove they ran out.",
+  blocks:[
+    {h:"The Options :", bullets:[["SFT","train on (prompt → ideal answer) pairs. Teaches behavior and format."],["Full fine-tune","update all weights. Best quality, most GPU memory."],["LoRA","freeze the model, train tiny low-rank adapters (A·B). ~0.1–1% of params."],["QLoRA","LoRA on a 4-bit quantized base. 7–8B model fits on 1 consumer GPU."],["Data","1k great examples beat 100k noisy ones."]]},
+    {h:"Full vs LoRA :", diag:[
+      {t:"Full Fine-tune", flow:F(["W (all weights)"]), box2:"update everything", cap:"best quality · huge memory · one copy per task"},
+      {t:"LoRA", flow:F(["W (frozen)","+","A · B"]), box2:"train only A and B", cap:"cheap · swap adapters per task", hl:true}]},
+  ],
+  facts:[["Tools","Hugging Face TRL + PEFT, Unsloth, Axolotl."],["Watch","overfitting, catastrophic forgetting, chat template mistakes."],["Project","a LoRA that beats a prompted baseline on your own eval."]]
+},
+{ id:"align", grp:"Track B — Model Building", phase:"Track B · Post-training", title:"Alignment — RLHF, DPO, GRPO",
+  what:["What is Alignment ?","Teaching a model which answers humans prefer — helpful, honest, harmless, and able to reason."],
+  rule:"Rule #1 : post-training = SFT first, then preference or RL on top.",
+  blocks:[
+    {h:"The Methods :", bullets:[["RLHF (PPO)","train a reward model on human rankings, then RL the LLM toward it."],["DPO","skip the reward model. Learn directly from (chosen, rejected) pairs."],["GRPO","sample a group of answers, reward the ones that are correct. Used for reasoning (DeepSeek-R1)."],["RLVR","rewards from verifiers: unit tests pass, math answer matches."],["KL penalty","keeps the model close to the original so it doesn't go weird."]]},
+    {h:"The Post-training Stack :", diag:[
+      {t:"Classic RLHF", flow:F(["Base","SFT","Reward model","PPO"]), cap:"powerful · complex · unstable"},
+      {t:"Modern", flow:F(["Base","SFT","DPO"],["GRPO + verifiers"]), cap:"simpler · reasoning models", hl:true}]},
+  ],
+  facts:[["Read","InstructGPT, DPO paper, DeepSeek-R1 paper."],["Build","DPO a small model with TRL, then GRPO on GSM8K math."],["Watch","reward hacking — model games the reward instead of improving."]]
+},
+{ id:"gpus", grp:"Track B — Model Building", phase:"Track B · Systems", title:"GPUs + Distributed Training",
+  what:["Why GPUs ?","Training is giant matrix multiplies. GPUs do thousands of them in parallel."],
+  rule:"Rule #1 : memory is the bottleneck, not compute. Always do the memory math first.",
+  blocks:[
+    {h:"Memory Math :", bullets:[["Weights","bf16 = 2 bytes / param. 7B model ≈ 14 GB just to load."],["Training","weights + grads + Adam states ≈ 16 bytes / param (7B ≈ 112 GB)."],["Activations","grow with batch × seq length. Fix: gradient checkpointing."],["Mixed precision","compute in bf16, keep master weights in fp32."]]},
+    {h:"Ways to Split the Work :", diag:[
+      {t:"Data Parallel", flow:F(["GPU 1","GPU 2","GPU 3"]), cap:"same model, different batches (DDP)"},
+      {t:"Shard the Model", flow:F(["FSDP / ZeRO","Tensor ∥","Pipeline ∥"]), cap:"split weights / layers across GPUs", hl:true}]},
+  ],
+  facts:[["Tools","PyTorch FSDP, DeepSpeed ZeRO, Megatron-LM, torch.compile."],["Speed","FlashAttention, fused kernels, Triton for custom ops."],["Learn","\"How to Scale Your Model\" (JAX book), HF Ultra-Scale Playbook."]]
+},
+{ id:"inference", grp:"Track B — Model Building", phase:"Track B · Systems", title:"Inference, Quantization + Serving",
+  what:["What is Inference ?","Running the trained model to generate tokens — fast, cheap and reliable for many users at once."],
+  rule:"Rule #1 : measure latency (TTFT, tokens/sec) and cost per 1M tokens, always.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["Prefill vs Decode","read the prompt in parallel, then generate 1 token at a time."],["KV cache","store past keys/values so each new token is cheap."],["Quantization","fp16 → int8 / 4-bit (GPTQ, AWQ, GGUF). ~4× smaller, small quality loss."],["Batching","continuous batching + PagedAttention = many users on one GPU."],["Speculative decoding","small model drafts, big model verifies. 2–3× faster."]]},
+    {h:"A Serving Stack :", diag:[{t:"request path", flow:F(["User","API gateway","Router"],["vLLM / SGLang","GPU + KV cache"]), cap:"local: llama.cpp / Ollama · NVIDIA: TensorRT-LLM"}]},
+  ],
+  facts:[["Build","serve your fine-tuned model with vLLM, load-test it."],["Compare","fp16 vs AWQ 4-bit: speed, memory, eval score."],["Know","TTFT, TPOT, throughput, p95 latency."]]
+},
+
+/* -------- Track A -------- */
+{ id:"llm101", grp:"Track A — AI Engineering", phase:"Phase 1 · Foundations · L0–L3", title:"LLM APIs + Prompt Engineering",
+  what:["What is it ?","Turning single LLM calls into reliable software: messages, tools, structured output, retries."],
+  rule:"Rule #1 : treat the LLM as an unreliable function. Validate every output.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["L0 SWE","Git, Python, APIs, testing, Docker. Ship a REST service first."],["L1 LLM 101","tokens, context window, temperature, model choice, cost."],["L2 APIs","streaming, JSON schema outputs, tool calls, retries, async."],["L3 Prompting","clear role, steps, examples (few-shot), output format."],["Sampling","temperature 0 = consistent; higher = creative."]]},
+    {h:"A Reliable LLM Call :", diag:[{t:"production pattern", flow:F(["Prompt","LLM","Validate (schema)"],["OK → return","Fail → retry / fallback"]), cap:"log every call: tokens, latency, cost"}]},
+  ],
+  facts:[["Projects","No-AI REST service, streaming tool-using assistant, optimize a real prompt."],["Tools","OpenAI / Anthropic / Gemini SDKs, Pydantic, Instructor."],["Habit","version prompts like code."]]
+},
+{ id:"rag", grp:"Track A — AI Engineering", phase:"Phase 2 · Retrieval · L4", title:"RAG — Retrieval Augmented Generation",
+  what:["What is RAG ?","Fetch the right documents first, then let the LLM answer using them. Fresh, private, citable knowledge."],
+  rule:"Rule #1 : if retrieval is wrong, the answer is wrong. Fix retrieval first.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["Chunking","split docs into pieces (by structure, ~300–800 tokens, with overlap)."],["Embeddings","text → vector. Similar meaning = nearby vectors."],["Hybrid search","vector search + BM25 keywords, then a reranker."],["Advanced","query rewriting, HyDE, parent-child chunks, GraphRAG, agentic RAG."]]},
+    {h:"The RAG Pipeline :", diag:[
+      {t:"Index (offline)", flow:F(["Docs","Chunk","Embed","Vector DB"]), cap:"done once, updated on change"},
+      {t:"Query (online)", flow:F(["Question","Retrieve + Rerank"],["LLM + context","Answer + citations"]), cap:"done every request", hl:true}]},
+  ],
+  facts:[["Tools","pgvector, Qdrant, Pinecone, LlamaIndex, Cohere rerank."],["Measure","recall@k, context precision, faithfulness."],["Projects","hybrid search engine + deploy an advanced RAG app."]]
+},
+{ id:"agents", grp:"Track A — AI Engineering", phase:"Phase 3 · Agentic · L5–L6", title:"AI Agents + Context Engineering",
+  what:["What is an Agent ?","An LLM in a loop that decides the next step, calls tools, observes results, and keeps going until done."],
+  rule:"Rule #1 : start with a simple workflow. Add autonomy only when needed.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["Tools","functions the model can call (search, code, DB). MCP = standard tool protocol."],["Memory","short-term (conversation) + long-term (stored facts)."],["Planning","break the goal into steps, re-plan on failure."],["Multi-agent","specialist agents + supervisor. Use sparingly."],["Context Eng.","decide what enters the window: select, compress, summarize, offload."]]},
+    {h:"The Agent Loop :", diag:[
+      {t:"ReAct loop", flow:F(["Think","Act (tool)","Observe"]), loop:"↺ until goal done or step limit", cap:""},
+      {t:"Context Window", flow:F(["System","Memory","Tools"],["Retrieved","History (compressed)"]), cap:"limited budget — spend it wisely", hl:true}]},
+  ],
+  facts:[["Tools","LangGraph, OpenAI Agents SDK, MCP servers."],["Guard","step limits, timeouts, human approval for risky actions."],["Projects","production-style agent + long-horizon context-managed agent."]]
+},
+{ id:"evals", grp:"Track A — AI Engineering", phase:"Phase 4 · Evaluation & Trust · L7", title:"LLM Evaluations",
+  what:["What are Evals ?","Tests for AI. A fixed set of inputs + a way to score outputs, run on every change."],
+  rule:"Rule #1 : no eval, no improvement. You can't fix what you don't measure.",
+  blocks:[
+    {h:"Types of Evals :", bullets:[["Code checks","exact match, regex, JSON valid, unit tests pass."],["LLM-as-judge","a strong model grades with a rubric. Calibrate vs humans."],["Human review","gold standard, small samples."],["Benchmarks","MMLU, GSM8K, HumanEval, SWE-bench — for models, not your app."],["Online","thumbs up/down, A/B tests, production traces."]]},
+    {h:"The Eval Loop :", diag:[{t:"eval-driven development", flow:F(["Dataset","Run system","Score"],["Find failures","Fix","Re-run"]), cap:"start with 50 real examples, grow from failures"}]},
+  ],
+  facts:[["Tools","Promptfoo, DeepEval, Ragas, LangSmith, Braintrust, lm-eval-harness."],["Rule","eval set never leaks into training data."],["Track","quality, latency and cost together."]]
+},
+{ id:"security", grp:"Track A — AI Engineering", phase:"Phase 4 · Evaluation & Trust · L8", title:"AI Security — Securing AI Systems",
+  what:["What is AI Security ?","Protecting models, data, agents and apps from attacks, and using AI to defend against threats."],
+  rule:"Rule #1 : treat every prompt, document and tool output as untrusted input.",
+  blocks:[
+    {h:"Top Risks :", bullets:[["Prompt injection","hidden instructions override the rules."],["Data leakage","secrets, PII or system prompts get exposed."],["Data poisoning","tampered training or RAG data changes behavior."],["Excessive agency","agents with too many permissions do real damage."],["Insecure tools / MCP","connected tools become the way in."]]},
+    {h:"Defense in Depth :", diag:[
+      {t:"Without guardrails", flow:F(["User","LLM","Tool + DB"]), cap:"one injected prompt = full access"},
+      {t:"With guardrails", flow:F(["User","Input filter","LLM"],["Approval","Tool + DB"]), cap:"least privilege + approval + logging", hl:true}]},
+  ],
+  facts:[["Frameworks","OWASP Top 10 for LLM Apps, MITRE ATLAS, NIST AI RMF."],["Defenses","input/output filtering, least privilege, human approval."],["Always","log agent actions, rate-limit, sandbox risky tools."]]
+},
+{ id:"prod", grp:"Track A — AI Engineering", phase:"Phase 5–6 · Production + Frontier · L9–L13", title:"System Design, LLMOps + Platforms",
+  what:["What is it ?","Taking AI from a notebook to real users: designed, versioned, deployed, monitored and improving."],
+  rule:"Rule #1 : every design choice trades quality vs latency vs cost. Defend each one.",
+  blocks:[
+    {h:"Key Ideas :", bullets:[["L9 System design","model routing, caching, fallbacks, streaming UX, cost budgets."],["L10 LLMOps","version prompts/models, eval in CI, Docker, AWS, tracing."],["L11 Platforms","Bedrock, Vertex, Azure, Together/Fireworks, OpenRouter."],["L12 Multimodal","vision, audio, video models — they fail differently."],["L13 Fine-tuning","only with eval proof (see Track B pages)."]]},
+    {h:"The LLMOps Loop :", diag:[{t:"ship → watch → improve", flow:F(["Build","Eval in CI","Deploy"],["Monitor + trace","Collect failures"]), loop:"↺ failures become new eval cases", cap:"tools: Langfuse, LangSmith, OpenTelemetry"}]},
+  ],
+  facts:[["Projects","system design doc, LLMOps project, managed-platform deploy, multimodal build."],["Cost","cache prompts, route easy tasks to small models."],["Know","p95 latency, error rate, cost per user."]]
+},
+
+/* -------- Plan -------- */
+{ id:"plan", grp:"Plan + Proof", phase:"12-month plan", title:"My 12-Month Plan + Portfolio",
+  what:["The Plan ?","Track A every week to ship. Track B every day to go deep. Projects prove both."],
+  rule:"Rule #1 : consistency beats intensity. 2 focused hours daily > 12 hours on Sunday.",
+  blocks:[
+    {h:"Month by Month :", table:[["Months","Track A (ship)","Track B (deep)"],
+      ["1–2","L0 SWE, L1 LLM 101","Math, PyTorch, micrograd"],
+      ["3–4","L2 APIs, L3 Prompting","nanoGPT, Transformers"],
+      ["5–6","L4 RAG, L5 Agents","Tokenizer + pre-train ~100M model"],
+      ["7–8","L6 Context, L7 Evals, L8 Security","SFT, LoRA, QLoRA"],
+      ["9–10","L9 Design, L10 LLMOps, L11 Platforms","DPO, GRPO, FSDP"],
+      ["11–12","L12 Multimodal, L14 Projects, L15 Interview","vLLM, quantization, write-ups"]]},
+    {h:"Flagship Portfolio :", bullets:[["1","Advanced RAG app, deployed, with eval dashboard."],["2","Secured agent with MCP tools + red-team report."],["3","GPT pre-trained from scratch + training write-up."],["4","Fine-tuned (LoRA + DPO) model that beats the baseline, served on vLLM."],["5","One paper reproduced and published on GitHub + blog."]]},
+  ],
+  facts:[["Share","post every project on GitHub, X / LinkedIn, and Hugging Face."],["Read","1 paper a week (arXiv, Papers with Code)."],["Remember","you're not behind. You're building the rare full stack."]]
+},
+];
+
+/* ============ RENDER ============ */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {
+  get(k,d){try{return JSON.parse(localStorage.getItem("aiej:"+k))??d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("aiej:"+k,JSON.stringify(v))}catch(e){}}
+};
+let done = store.get("done",{});
+let cur = 0;
+
+function flowHTML(f){
+  return f.rows.map((r,i)=>(i?'<div class="down">↓</div>':'')+'<div class="row">'+
+    r.map((b,j)=>(j?'<span class="arr">→</span>':'')+(b==="+"?'<span class="arr">+</span>':`<span class="box">${esc(b)}</span>`)).join('').replace('<span class="arr">→</span><span class="arr">+</span><span class="arr">→</span>','<span class="arr">+</span>')
+    +'</div>').join('');
+}
+const CURVE = `<svg width="200" height="130" viewBox="0 0 200 130" fill="none" stroke="#1f2a6b" stroke-width="2.4" stroke-linecap="round">
+<path d="M20 10 C 50 120, 150 120, 180 10"/><circle cx="46" cy="52" r="10" fill="#fde8f3"/>
+<path d="M56 66 l12 16 M72 86 l14 10 M92 100 l14 4" /><path d="M100 104 l8 0 l-4 -5" />
+<text x="150" y="122" font-size="13" fill="#3a4590" stroke="none" font-family="Kalam">min</text></svg>`;
+
+function panelHTML(d){
+  let h = `<div class="panel">`+(d.t?`<div class="pt">${esc(d.t)}</div>`:'');
+  if(d.svg==="curve") h+=CURVE;
+  if(d.flow) h+=flowHTML(d.flow).replace(/<span class="box">/g, d.hl?'<span class="box hl">':'<span class="box">');
+  if(d.vflow) h+=d.vflow.map((b,i)=>(i?'<div class="down">↑</div>':'')+`<div class="row"><span class="box${b.startsWith('+')?' dim':''}">${esc(b)}</span></div>`).reverse().join('');
+  if(d.box2) h+=`<div class="loopnote">${esc(d.box2)}</div>`;
+  if(d.formula) h+=`<div class="formula">${esc(d.formula)}</div>`;
+  if(d.loop) h+=`<div class="loopnote">${esc(d.loop)}</div>`;
+  if(d.cap) h+=`<div class="cap">${esc(d.cap)}</div>`;
+  return h+`</div>`;
+}
+function bulletsHTML(list){return '<ul>'+list.map(([b,t])=>`<li><b>${esc(b)}</b> : ${esc(t)}</li>`).join('')+'</ul>'}
+
+function pageHTML(p,i,forPrint){
+  let h = `<article class="page" id="pg-${p.id}">
+    <div class="topband"></div><div class="botband"></div>
+    <div class="hdr"><div class="phase">${esc(p.phase)}</div><div class="who">AI Engineer Journey</div>
+      <div class="meta">DATE <span>&nbsp;</span><br>PAGE <span>${i+1}</span></div></div>
+    <h2 class="title"><u>${esc(p.title)}</u></h2>
+    <h3><u>${esc(p.what[0])}</u></h3><p>${esc(p.what[1])}</p>
+    <span class="rule">${esc(p.rule)}</span>`;
+  for(const b of p.blocks){
+    h+=`<h3><u>${esc(b.h)}</u></h3>`;
+    if(b.bullets) h+=bulletsHTML(b.bullets);
+    if(b.diag) h+=`<div class="diag">${b.diag.map(panelHTML).join('')}</div>`;
+    if(b.table) h+=`<table class="tbl"><tr>${b.table[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${b.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  }
+  h+=`<h3><u>Quick Facts :</u></h3>`+bulletsHTML(p.facts);
+  const mine = store.get("note:"+p.id,"");
+  h+=`<div class="mine"><h3><u>My Notes :</u></h3><textarea data-id="${p.id}" placeholder="write your own understanding here… (auto-saved)">${esc(mine)}</textarea>
+    ${forPrint?'':`<button class="donebtn ${done[p.id]?'is':''}" data-done="${p.id}">${done[p.id]?'✓ Done — I can explain this':'Mark as done'}</button>`}</div>
+    <div class="foot l">${esc(p.grp)}</div><div class="foot">AI Engineer Journey</div>
+  </article>`;
+  return h;
+}
+
+function renderTOC(){
+  let g="", h="";
+  PAGES.forEach((p,i)=>{
+    if(p.grp!==g){g=p.grp;h+=`<div class="grp">${esc(g)}</div>`}
+    h+=`<div class="toc ${i===cur?'on':''}" data-i="${i}"><span class="n">${i+1}</span><span>${esc(p.title.split(' — ')[0])}</span><span class="ck">${done[p.id]?'✓':''}</span></div>`;
+  });
+  $("#toc").innerHTML=h;
+  const n=Object.values(done).filter(Boolean).length;
+  $("#prog i").style.width=(n/PAGES.length*100)+"%";
+  $("#progt").textContent=`${n} / ${PAGES.length} pages mastered`;
+  filter();
+}
+function show(i){
+  cur=Math.max(0,Math.min(PAGES.length-1,i));
+  $("#pageWrap").innerHTML=pageHTML(PAGES[cur],cur);
+  $("#prev").disabled=cur===0; $("#next").disabled=cur===PAGES.length-1;
+  history.replaceState(null,"","#"+PAGES[cur].id);
+  store.set("last",cur);
+  $("#main").scrollTop=0; $("#side").classList.remove("open");
+  renderTOC();
+}
+function filter(){
+  const q=$("#q").value.trim().toLowerCase();
+  document.querySelectorAll(".toc").forEach(el=>{
+    const p=PAGES[+el.dataset.i];
+    el.classList.toggle("hide", !!q && !JSON.stringify(p).toLowerCase().includes(q));
+  });
+}
+function printAll(){
+  $("#pageWrap").innerHTML=PAGES.map((p,i)=>pageHTML(p,i,true)).join('');
+  setTimeout(()=>{window.print(); show(cur)},300);
+}
+
+$("#toc").addEventListener("click",e=>{const t=e.target.closest(".toc"); if(t) show(+t.dataset.i)});
+$("#prev").onclick=()=>show(cur-1); $("#next").onclick=()=>show(cur+1);
+$("#q").addEventListener("input",filter);
+$("#pageWrap").addEventListener("input",e=>{if(e.target.dataset.id) store.set("note:"+e.target.dataset.id,e.target.value)});
+$("#pageWrap").addEventListener("click",e=>{const id=e.target.dataset.done; if(!id) return; done[id]=!done[id]; store.set("done",done); show(cur)});
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT"){ if(e.key==="Escape") e.target.blur(); return; }
+  if(e.key==="ArrowRight") show(cur+1);
+  if(e.key==="ArrowLeft") show(cur-1);
+  if(e.key==="/"){e.preventDefault(); $("#q").focus()}
+});
+window.addEventListener('hashchange',()=>{const i=PAGES.findIndex(p=>'#'+p.id===location.hash); if(i>=0&&i!==cur) show(i)});
+const fromHash=PAGES.findIndex(p=>"#"+p.id===location.hash);
+show(fromHash>=0?fromHash:store.get("last",0));
+</script>
+</body>
+</html>
