@@ -1,14 +1,32 @@
 /* AI Engineer Journey — renderer.
- * Page schema (see data/*.js):
+ *
+ * TOPIC page (no `parent`):
  *  { id, grp, phase, title, what:[heading,text], rule,
- *    blocks:[{h, bullets?:[[b,t]], diag?:[panel], table?:[[...]]}],
- *    facts:[[b,t]],
- *    resources:[[kind,label,url,why]],
- *    project:{name, steps:[...], done, stretch?},
- *    quiz:[[question, answer]] }
+ *    blocks:[Block], facts:[[b,t]],
+ *    resources:[[kind,label,url,why]], project:{name, steps:[...], done, stretch?}, quiz:[[q,a]] }
+ *
+ * CONCEPT page (deep dive, nested under a topic):
+ *  { id, parent:"<topic id>", title, blocks:[Block], facts?:[[b,t]] or ["plain sentence", ...] }
+ *
+ * Block: { h, text?, bullets?:[[b,t]] | ["plain"], diag?:[Panel], table?:[[header...],[row...]],
+ *          code?:"multi-line string", formula?:"boxed centered line", rule?:"boxed note", svg?:"<svg…>" }
+ * Panel: { t?, flow?:[[...row]], plain?:bool (no arrows), hl?:bool, vflow?:[...], svg?:"curve"|"<svg…>",
+ *          formula?, note?, loop?, cap? }
  */
 (function(){
-const PAGES = window.PAGES || [];
+const RAW = window.PAGES || [];
+/* order: each topic, followed by its concept pages */
+const TOPICS = RAW.filter(p=>!p.parent);
+const PAGES = [];
+TOPICS.forEach((t,ti)=>{
+  t._num = String(ti+1); t._topic = t.id; PAGES.push(t);
+  RAW.filter(c=>c.parent===t.id).forEach((c,ci)=>{
+    c._num = `${ti+1}.${ci+1}`; c._topic = t.id; c.grp = t.grp; c.phase = c.phase || `Deep dive · ${t.title.split(' — ')[0]}`;
+    PAGES.push(c);
+  });
+});
+const kids = id => PAGES.filter(p=>p.parent===id);
+
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const KEY = "aiej:";
@@ -21,11 +39,12 @@ let steps = store.get("steps",{});
 let cur = 0;
 
 /* ---------- diagram helpers ---------- */
-function flowHTML(rows, hl){
-  return rows.map((r,i)=>(i?'<div class="down">↓</div>':'')+'<div class="row">'+
+function flowHTML(rows, hl, plain){
+  return rows.map((r,i)=>(i?(plain?'<div style="height:8px"></div>':'<div class="down">↓</div>'):'')+'<div class="row'+(plain?' plain':'')+'">'+
     r.map((b,j)=>{
-      if(b==="+") return '<span class="arr">+</span>';
-      const sep = (j && r[j-1]!=="+") ? '<span class="arr">→</span>' : '';
+      if(b==="+"||b==="×"||b==="="||b==="≈") return `<span class="arr">${b}</span>`;
+      const prevOp = j && ["+","×","=","≈"].includes(r[j-1]);
+      const sep = (j && !prevOp && !plain) ? '<span class="arr">→</span>' : '';
       return sep+`<span class="box${hl?' hl':''}">${esc(b)}</span>`;
     }).join('')+'</div>').join('');
 }
@@ -36,8 +55,8 @@ const CURVE = `<svg width="200" height="130" viewBox="0 0 200 130" fill="none" s
 
 function panelHTML(d){
   let h = `<div class="panel">`+(d.t?`<div class="pt">${esc(d.t)}</div>`:'');
-  if(d.svg==="curve") h+=CURVE;
-  if(d.flow) h+=flowHTML(d.flow, d.hl);
+  if(d.svg==="curve") h+=CURVE; else if(d.svg) h+=`<div class="svgwrap">${d.svg}</div>`;
+  if(d.flow) h+=flowHTML(d.flow, d.hl, d.plain);
   if(d.vflow) h+=d.vflow.map((b,i)=>(i?'<div class="down">↑</div>':'')+`<div class="row"><span class="box${b.startsWith('+')?' dim':''}">${esc(b)}</span></div>`).reverse().join('');
   if(d.note) h+=`<div class="loopnote">${esc(d.note)}</div>`;
   if(d.formula) h+=`<div class="formula">${esc(d.formula)}</div>`;
@@ -45,7 +64,22 @@ function panelHTML(d){
   if(d.cap) h+=`<div class="cap">${esc(d.cap)}</div>`;
   return h+`</div>`;
 }
-const bulletsHTML = list=>'<ul>'+list.map(([b,t])=>`<li><b>${esc(b)}</b> : ${esc(t)}</li>`).join('')+'</ul>';
+const bulletsHTML = list=>'<ul>'+list.map(x=>Array.isArray(x)?`<li><b>${esc(x[0])}</b> : ${esc(x[1])}</li>`:`<li>${esc(x)}</li>`).join('')+'</ul>';
+const tableHTML = t=>`<div class="tblwrap"><table class="tbl"><tr>${t[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${t.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+function blockHTML(b){
+  let h = b.h ? `<h3><u>${esc(b.h)}</u></h3>` : '';
+  if(b.text) h+=`<p>${esc(b.text)}</p>`;
+  if(b.bullets) h+=bulletsHTML(b.bullets);
+  if(b.svg) h+=`<div class="svgblock">${b.svg}</div>`;
+  if(b.diag) h+=`<div class="diag">${b.diag.map(panelHTML).join('')}</div>`;
+  if(b.formula) h+=`<span class="rule formulabox">${esc(b.formula)}</span>`;
+  if(b.table) h+=tableHTML(b.table);
+  if(b.code) h+=`<pre class="code">${esc(b.code)}</pre>`;
+  if(b.after) h+=`<p class="after">${esc(b.after)}</p>`;
+  if(b.rule) h+=`<span class="rule">${esc(b.rule)}</span>`;
+  return h;
+}
 
 /* ---------- page ---------- */
 function stepCount(p){
@@ -55,22 +89,22 @@ function stepCount(p){
   return [c,n];
 }
 function pageHTML(p,i,forPrint){
-  let h = `<article class="page" id="pg-${p.id}">
+  const concept = !!p.parent;
+  let h = `<article class="page${concept?' concept':''}" id="pg-${p.id}">
     <div class="topband"></div><div class="botband"></div>
     <div class="hdr"><div class="phase">${esc(p.phase)}</div><div class="who">AI Engineer Journey</div>
-      <div class="meta">DATE <span>&nbsp;</span><br>PAGE <span>${i+1}</span></div></div>
-    <h2 class="title"><u>${esc(p.title)}</u></h2>
-    <h3><u>${esc(p.what[0])}</u></h3><p>${esc(p.what[1])}</p>
-    <span class="rule">${esc(p.rule)}</span>`;
-  for(const b of p.blocks){
-    h+=`<h3><u>${esc(b.h)}</u></h3>`;
-    if(b.text) h+=`<p>${esc(b.text)}</p>`;
-    if(b.bullets) h+=bulletsHTML(b.bullets);
-    if(b.diag) h+=`<div class="diag">${b.diag.map(panelHTML).join('')}</div>`;
-    if(b.table) h+=`<table class="tbl"><tr>${b.table[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${b.table.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
-  }
-  h+=`<h3><u>Quick Facts :</u></h3>`+bulletsHTML(p.facts);
+      <div class="meta">DATE <span>&nbsp;</span><br>PAGE <span>${esc(p._num)}</span></div></div>
+    <h2 class="title"><u>${esc(p.title)}</u></h2>`;
+  if(p.what) h+=`<h3><u>${esc(p.what[0])}</u></h3><p>${esc(p.what[1])}</p>`;
+  if(p.rule) h+=`<span class="rule">${esc(p.rule)}</span>`;
+  for(const b of p.blocks) h+=blockHTML(b);
+  if(p.facts) h+=`<h3><u>Quick Facts :</u></h3>`+bulletsHTML(p.facts);
 
+  if(!concept){
+    const ks = kids(p.id);
+    if(ks.length) h+=`<div class="section divider"><h3><u>Deep Dives :</u><span class="tag">${ks.length} concept pages</span></h3><ol class="deeplist">`+
+      ks.map(k=>`<li><a href="#${k.id}" data-goto="${k.id}">${esc(k.title)}</a>${done[k.id]?' <span class="okmark">✓</span>':''}</li>`).join('')+`</ol></div>`;
+  }
   if(p.resources){
     h+=`<div class="section divider"><h3><u>Go Deeper :</u><span class="tag">study these, in order</span></h3><ol class="res">`+
       p.resources.map(([kind,label,url,why])=>`<li><span class="kind">${esc(kind)}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a> <span class="why">— ${esc(why)}</span></li>`).join('')+`</ol></div>`;
@@ -88,8 +122,8 @@ function pageHTML(p,i,forPrint){
   }
   const mine = store.get("note:"+p.id,"");
   h+=`<div class="mine"><h3><u>My Notes :</u></h3><textarea data-id="${p.id}" placeholder="explain this page in your own words… (auto-saved)">${esc(mine)}</textarea>
-    ${forPrint?'':`<button class="donebtn ${done[p.id]?'is':''}" data-done="${p.id}">${done[p.id]?'✓ Mastered — I built it and can explain it':'Mark as mastered'}</button>`}</div>
-    <div class="foot l">${esc(p.grp)}</div><div class="foot">AI Engineer Journey</div>
+    ${forPrint?'':`<button class="donebtn ${done[p.id]?'is':''}" data-done="${p.id}">${done[p.id]?'✓ Mastered':'Mark as mastered'}</button>`}</div>
+    <div class="foot l">${esc(concept ? p.grp+' · deep dive' : p.grp)}</div><div class="foot">AI Engineer Journey</div>
   </article>`;
   return h;
 }
@@ -97,11 +131,19 @@ function pageHTML(p,i,forPrint){
 /* ---------- sidebar ---------- */
 function renderTOC(){
   let g="", h="";
+  const openTopic = PAGES[cur]._topic;
   PAGES.forEach((p,i)=>{
     if(p.grp!==g){g=p.grp;h+=`<div class="grp">${esc(g)}</div>`}
-    const [c,n]=stepCount(p);
-    const badge = done[p.id] ? '✓' : (n&&c ? `${c}/${n}` : '');
-    h+=`<div class="toc ${i===cur?'on':''}" data-i="${i}"><span class="n">${i+1}</span><span>${esc(p.title.split(' — ')[0])}</span><span class="ck">${badge}</span></div>`;
+    const sub = !!p.parent;
+    let badge='';
+    if(done[p.id]) badge='✓';
+    else if(!sub){
+      const [c,n]=stepCount(p); const ks=kids(p.id); const kd=ks.filter(k=>done[k.id]).length;
+      badge = ks.length ? `${kd}/${ks.length}` : (n&&c?`${c}/${n}`:'');
+    }
+    const label = sub ? p.title : p.title.split(' — ')[0];
+    const more = !sub && kids(p.id).length && p._topic!==openTopic ? ' <span class="more">▸</span>' : '';
+    h+=`<div class="toc${sub?' sub':''}${i===cur?' on':''}${sub&&p._topic!==openTopic?' fold':''}" data-i="${i}"><span class="n">${esc(p._num)}</span><span>${esc(label)}${more}</span><span class="ck">${badge}</span></div>`;
   });
   $("#toc").innerHTML=h;
   const m=PAGES.filter(p=>done[p.id]).length;
@@ -109,12 +151,15 @@ function renderTOC(){
   const totalSteps=PAGES.reduce((a,p)=>a+stepCount(p)[1],0), doneSteps=PAGES.reduce((a,p)=>a+stepCount(p)[0],0);
   $("#progt").textContent=`${m} / ${PAGES.length} pages mastered · ${doneSteps} / ${totalSteps} build steps`;
   filter();
+  const on=document.querySelector(".toc.on"); if(on) on.scrollIntoView({block:"nearest"});
 }
 function filter(){
   const q=$("#q").value.trim().toLowerCase();
   document.querySelectorAll(".toc").forEach(el=>{
     const p=PAGES[+el.dataset.i];
-    el.classList.toggle("hide", !!q && !JSON.stringify(p).toLowerCase().includes(q));
+    const match = !q || JSON.stringify(p).toLowerCase().includes(q);
+    el.classList.toggle("hide", !match);
+    if(q && match) el.classList.remove("fold");
   });
 }
 function show(i, keepScroll){
@@ -122,11 +167,12 @@ function show(i, keepScroll){
   $("#pageWrap").innerHTML=pageHTML(PAGES[cur],cur);
   $("#prev").disabled=cur===0; $("#next").disabled=cur===PAGES.length-1;
   if(location.hash!=="#"+PAGES[cur].id) history.replaceState(null,"","#"+PAGES[cur].id);
-  store.set("last",cur);
+  store.set("last",PAGES[cur].id);
   if(!keepScroll) $("#main").scrollTop=0;
   $("#side").classList.remove("open");
   renderTOC();
 }
+const idx = id => PAGES.findIndex(p=>p.id===id);
 
 /* ---------- events ---------- */
 $("#menu").onclick=()=>$("#side").classList.toggle("open");
@@ -141,6 +187,7 @@ $("#pageWrap").addEventListener("change",e=>{
   store.set("steps",steps); show(cur,true);
 });
 $("#pageWrap").addEventListener("click",e=>{
+  const g=e.target.closest("[data-goto]"); if(g){ e.preventDefault(); show(idx(g.dataset.goto)); return; }
   const id=e.target.dataset.done;
   if(id){ done[id]=!done[id]; if(!done[id]) delete done[id]; store.set("done",done); show(cur,true); return; }
   if(e.target.hasAttribute("data-reveal")){
@@ -169,8 +216,10 @@ document.addEventListener("keydown",e=>{
   if(e.key==="ArrowLeft") show(cur-1);
   if(e.key==="/"){e.preventDefault(); $("#q").focus()}
 });
-window.addEventListener("hashchange",()=>{const i=PAGES.findIndex(p=>"#"+p.id===location.hash); if(i>=0&&i!==cur) show(i)});
+window.addEventListener("hashchange",()=>{const i=idx(location.hash.slice(1)); if(i>=0&&i!==cur) show(i)});
 
-const fromHash=PAGES.findIndex(p=>"#"+p.id===location.hash);
-show(fromHash>=0?fromHash:store.get("last",0));
+window.__NOTEBOOK__ = { PAGES };
+const last = store.get("last",0);
+const start = idx(location.hash.slice(1));
+show(start>=0 ? start : (typeof last==="string" ? Math.max(0,idx(last)) : last));
 })();
