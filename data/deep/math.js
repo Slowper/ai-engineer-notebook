@@ -1,10 +1,10 @@
 /* Deep dives — Math for AI (parent: math). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", PFILL="#fde8f3";
+const INK="#111111", PINK="#111111", PFILL="#ededf0";
 const mk = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker><marker id="${id}p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${PINK}"/></marker></defs>`;
 
 /* ---------- 1. vectors: a=(3,4), b=(4,3), c=(-4,3); origin (150,190), 30 px / unit ---------- */
-const vecSVG = `<svg width="650" height="225" viewBox="0 0 650 225" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-math1')}
+const vecSVG = `<svg width="650" height="225" viewBox="0 0 650 225" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-math1')}
   <g stroke="#9aa3cf" stroke-width="1.5"><path d="M20 190 H300"/><path d="M150 205 V15"/></g>
   <g stroke-width="2.5" fill="none">
     <path d="M150 190 L238 72" stroke="${INK}" marker-end="url(#ah-math1)"/>
@@ -22,7 +22,7 @@ const vecSVG = `<svg width="650" height="225" viewBox="0 0 650 225" font-family=
   <text x="365" y="96" font-size="16" fill="${PINK}" font-weight="700">cos θ = 24 / (5·5) = 0.96 → θ ≈ 16°</text>
   <text x="365" y="132" font-size="16">a · c = 3·(−4) + 4·3 = 0</text>
   <text x="365" y="160" font-size="16">cos = 0 → 90°, unrelated</text>
-  <text x="365" y="196" font-size="14" fill="#3a4590">opposite direction → cos = −1</text>
+  <text x="365" y="196" font-size="14" fill="#52525b">opposite direction → cos = −1</text>
 </svg>`;
 
 /* ---------- 2. matmul (2x3)@(3x2) ---------- */
@@ -35,7 +35,7 @@ function mat(x0,y0,vals,hlRow,hlCol,hlCell){
   }));
   return s;
 }
-const matSVG = `<svg width="650" height="175" viewBox="0 0 650 175" font-family="Kalam" fill="${INK}">
+const matSVG = `<svg width="650" height="175" viewBox="0 0 650 175" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
   ${mat(20,40,[[1,2,3],[4,5,6]],0,-1)}
   <text x="74" y="140" font-size="15" text-anchor="middle">A : 2 × 3</text>
   <text x="152" y="84" font-size="22" text-anchor="middle">@</text>
@@ -47,14 +47,14 @@ const matSVG = `<svg width="650" height="175" viewBox="0 0 650 175" font-family=
   <text x="410" y="56" font-size="16">C₁₁ = row 1 · col 1</text>
   <text x="410" y="82" font-size="16" fill="${PINK}" font-weight="700">= 1·1 + 2·0 + 3·1 = 4</text>
   <text x="410" y="116" font-size="16">(2×3) @ (3×2) → (2×2)</text>
-  <text x="410" y="140" font-size="14" fill="#3a4590">inner dims must match, outer dims stay</text>
+  <text x="410" y="140" font-size="14" fill="#52525b">inner dims must match, outer dims stay</text>
 </svg>`;
 
 /* ---------- 3. computational graph  L = (w·x + b − y)² ---------- */
 const box = (x,y,w,label) => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="${x+w/2}" y="${y+23}" font-size="16" text-anchor="middle">${label}</text>`;
 const op = (cx,cy,s) => `<circle cx="${cx}" cy="${cy}" r="20" fill="#fff" stroke="${INK}" stroke-width="2.2"/><text x="${cx}" y="${cy+7}" font-size="19" text-anchor="middle">${s}</text>`;
 const g = (x,y,s,anchor) => `<text x="${x}" y="${y}" font-size="14" fill="${PINK}" font-weight="700" text-anchor="${anchor||'middle'}">${s}</text>`;
-const cgSVG = `<svg width="660" height="235" viewBox="0 0 660 235" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-math3')}
+const cgSVG = `<svg width="660" height="235" viewBox="0 0 660 235" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-math3')}
   ${box(10,48,74,'w = 2')}${box(10,158,74,'x = 3')}
   ${op(160,130,'×')}${op(300,130,'+')}${op(440,130,'−')}${op(560,130,'□²')}
   ${box(258,20,84,'b = 1')}${box(398,20,84,'y = 5')}
@@ -69,7 +69,7 @@ const cgSVG = `<svg width="660" height="235" viewBox="0 0 660 235" font-family="
   <text x="499" y="122" font-size="15" text-anchor="middle">e = 2</text>${g(499,152,'∂L/∂e = 4')}
   ${g(10,38,'∂L/∂w = 3·4 = 12','start')}${g(10,212,'∂L/∂x = 2·4 = 8','start')}
   ${g(308,84,'∂L/∂b = 4','start')}${g(448,84,'∂L/∂y = −4','start')}
-  <text x="330" y="230" font-size="13" text-anchor="middle" fill="#3a4590">black = forward values (left → right) · pink = gradients (right → left)</text>
+  <text x="330" y="230" font-size="13" text-anchor="middle" fill="#52525b">black = forward values (left → right) · bold = gradients (right → left)</text>
 </svg>`;
 
 /* ---------- 4. LR schedule: linear warmup + cosine decay to 10% ---------- */
@@ -78,7 +78,7 @@ let lrPath = '';
   for(let i=0;i<=N;i++){ const t=i/N; let lr;
     if(t<W) lr=t/W; else lr=MIN+0.5*(1-MIN)*(1+Math.cos(Math.PI*(t-W)/(1-W)));
     lrPath += (i?' L':'M')+(X0+t*(X1-X0)).toFixed(1)+' '+(Y0-lr*H).toFixed(1); } }
-const lrSVG = `<svg width="650" height="210" viewBox="0 0 650 210" font-family="Kalam" fill="${INK}" stroke-linecap="round">
+const lrSVG = `<svg width="650" height="210" viewBox="0 0 650 210" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">
   <g stroke="#9aa3cf" stroke-width="1.5"><path d="M60 175 V25"/><path d="M55 170 H625"/></g>
   <path d="M60 40 H625" stroke="#9aa3cf" stroke-dasharray="4 5"/><path d="M60 157 H625" stroke="#9aa3cf" stroke-dasharray="4 5"/>
   <path d="M104.8 30 V172" stroke="${PINK}" stroke-dasharray="5 4" stroke-width="1.5"/>
@@ -93,7 +93,7 @@ const lrSVG = `<svg width="650" height="210" viewBox="0 0 650 210" font-family="
 
 /* ---------- 5. softmax bars at 3 temperatures, logits [2, 1, 0.1] ---------- */
 const temps=[["T = 0.5",[0.864,0.117,0.019]],["T = 1",[0.659,0.242,0.099]],["T = 2",[0.502,0.304,0.194]]];
-let barSVG = `<svg width="650" height="190" viewBox="0 0 650 190" font-family="Kalam" fill="${INK}">`;
+let barSVG = `<svg width="650" height="190" viewBox="0 0 650 190" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
 temps.forEach(([lab,ps],k)=>{ const x0=30+k*210;
   barSVG += `<path d="M${x0} 150 H${x0+170}" stroke="${INK}" stroke-width="2"/>`;
   ps.forEach((p,j)=>{ const h=p*120, x=x0+12+j*54;

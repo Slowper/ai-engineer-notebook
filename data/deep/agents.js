@@ -1,13 +1,13 @@
 /* Deep dives — AI Agents + Context Engineering (parent: agents). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", PFILL="#fde8f3";
+const INK="#111111", PINK="#111111", PFILL="#ededf0";
 const box=(x,y,w,h,t,hl,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?PFILL:'#fff'}" stroke="${hl?PINK:INK}" stroke-width="${hl?2.5:2}"/><text x="${x+w/2}" y="${y+h/2+6}" font-size="${fs||16}" text-anchor="middle">${t}</text>`;
 const mk=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 const arr=(id,d,dash)=>`<path d="${d}" stroke="${INK}" stroke-width="2" fill="none" ${dash?'stroke-dasharray="6 5"':''} marker-end="url(#${id})"/>`;
 const lbl=(x,y,t,anchor,hl)=>`<text x="${x}" y="${y}" font-size="15" text-anchor="${anchor||'middle'}" ${hl?`fill="${PINK}" font-weight="700"`:''}>${t}</text>`;
 
 /* agent loop */
-const loopSVG=`<svg width="650" height="250" viewBox="0 0 650 250" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-ag1')}
+const loopSVG=`<svg width="650" height="250" viewBox="0 0 650 250" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-ag1')}
 ${box(10,70,130,46,"messages")}${box(185,70,120,46,"LLM call")}${box(350,70,140,46,"tool_calls ?",true)}${box(530,70,110,46,"answer")}
 ${box(350,170,140,46,"run each tool")}${box(185,170,120,46,"append results")}
 ${arr('ah-ag1','M140 93 L183 93')}${arr('ah-ag1','M305 93 L348 93')}${arr('ah-ag1','M490 93 L528 93')}
@@ -18,7 +18,7 @@ ${lbl(245,240,"↺ step += 1 · hard stop at max_steps",'middle',true)}
 </svg>`;
 
 /* MCP architecture */
-const mcpSVG=`<svg width="650" height="260" viewBox="0 0 650 260" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-ag2')}
+const mcpSVG=`<svg width="650" height="260" viewBox="0 0 650 260" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-ag2')}
 <rect x="10" y="10" width="270" height="240" rx="10" fill="#fff" stroke="${INK}" stroke-width="2.5" stroke-dasharray="7 5"/>
 ${lbl(145,34,"HOST (IDE, chat app, your agent)")}
 ${box(40,50,210,40,"LLM",true)}
@@ -31,7 +31,7 @@ ${lbl(525,40,"each client ↔ one server",'middle',true)}${lbl(525,62,"JSON-RPC 
 </svg>`;
 
 /* memory map */
-const memSVG=`<svg width="650" height="252" viewBox="0 0 650 252" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-ag3')}
+const memSVG=`<svg width="650" height="252" viewBox="0 0 650 252" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-ag3')}
 <rect x="10" y="10" width="290" height="230" rx="10" fill="${PFILL}" stroke="${PINK}" stroke-width="2.5"/>
 ${lbl(155,36,"CONTEXT WINDOW (short-term)",'middle',true)}
 ${box(30,50,250,36,"system prompt + rules")}${box(30,94,250,36,"retrieved memories")}

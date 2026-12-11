@@ -1,8 +1,8 @@
 /* Deep dives — Fine-Tuning (parent: finetune). Gold-standard template for all concept pages. */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
+const INK="#111111", PINK="#111111";
 /* LoRA shapes: ΔW (d×k) = B (d×r) × A (r×k) */
-const loraSVG = `<svg width="640" height="210" viewBox="0 0 640 210" font-family="Kalam" fill="${INK}">
+const loraSVG = `<svg width="640" height="210" viewBox="0 0 640 210" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
   <rect x="20" y="15" width="160" height="160" rx="8" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
   <text x="100" y="102" font-size="26" text-anchor="middle">ΔW</text>
   <text x="100" y="200" font-size="15" text-anchor="middle">d × k  (huge)</text>
@@ -21,12 +21,12 @@ for(let r=0;r<16;r++) for(let c=0;c<16;c++)
   grid += `<rect x="${3+c*14}" y="${3+r*14}" width="12" height="12" rx="1.5" fill="${r===0&&c===0?INK:'#fff'}" stroke="${INK}" stroke-width="1"/>`;
 grid += `</svg>`;
 /* QLoRA forward pass */
-const qloraSVG = `<svg width="660" height="200" viewBox="0 0 660 200" font-family="Kalam" fill="${INK}" stroke-linecap="round">
+const qloraSVG = `<svg width="660" height="200" viewBox="0 0 660 200" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">
   <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>
   <rect x="10" y="80" width="70" height="40" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="45" y="106" font-size="17" text-anchor="middle">x</text>
   <rect x="150" y="20" width="160" height="40" rx="8" fill="#fff" stroke="${INK}" stroke-width="2" stroke-dasharray="6 5"/><text x="230" y="46" font-size="15" text-anchor="middle">W in 4-bit NF4</text>
   <rect x="350" y="20" width="140" height="40" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="420" y="46" font-size="15" text-anchor="middle">dequant → bf16</text>
-  <rect x="150" y="135" width="160" height="40" rx="8" fill="#fde8f3" stroke="${PINK}" stroke-width="2.5"/><text x="230" y="161" font-size="15" text-anchor="middle">B A in bf16</text>
+  <rect x="150" y="135" width="160" height="40" rx="8" fill="#ededf0" stroke="${PINK}" stroke-width="2.5"/><text x="230" y="161" font-size="15" text-anchor="middle">B A in bf16</text>
   <text x="230" y="195" font-size="13" text-anchor="middle">gradients only flow into A and B</text>
   <circle cx="540" cy="100" r="14" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="540" y="106" font-size="18" text-anchor="middle">+</text>
   <rect x="585" y="80" width="65" height="40" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="617" y="106" font-size="17" text-anchor="middle">h</text>

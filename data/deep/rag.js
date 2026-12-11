@@ -1,12 +1,12 @@
 /* Deep dives — RAG (parent: rag). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", PFILL="#fde8f3";
+const INK="#111111", PINK="#111111", PFILL="#ededf0";
 const box=(x,y,w,h,t,hl,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?PFILL:'#fff'}" stroke="${hl?PINK:INK}" stroke-width="${hl?2.5:2}"/><text x="${x+w/2}" y="${y+h/2+5}" font-size="${fs||16}" text-anchor="middle">${t}</text>`;
 const mk=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 const arr=(id,d)=>`<path d="${d}" stroke="${INK}" stroke-width="2" fill="none" marker-end="url(#${id})"/>`;
 
 /* chunks with overlap: 500-token chunks, 50-token overlap (150px = 500 tok) */
-let chunkSVG=`<svg width="650" height="200" viewBox="0 0 650 200" font-family="Kalam" fill="${INK}">
+let chunkSVG=`<svg width="650" height="200" viewBox="0 0 650 200" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
 <rect x="20" y="14" width="610" height="30" rx="6" fill="#fff" stroke="${INK}" stroke-width="2"/>
 <text x="325" y="35" font-size="17" text-anchor="middle">document : 10,000 tokens</text>`;
 for(let i=0;i<4;i++){
@@ -19,7 +19,7 @@ chunkSVG+=`<text x="605" y="160" font-size="24" text-anchor="middle">…</text>
 <text x="325" y="192" font-size="16" text-anchor="middle" fill="${PINK}" font-weight="700">pink = 50-token overlap, shared by neighbours</text></svg>`;
 
 /* bi-encoder vs cross-encoder */
-let encSVG=`<svg width="650" height="210" viewBox="0 0 650 210" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-rag4')}
+let encSVG=`<svg width="650" height="210" viewBox="0 0 650 210" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-rag4')}
 <text x="150" y="18" font-size="17" font-weight="700" text-anchor="middle">Bi-encoder (retrieval)</text>
 ${box(20,34,110,34,"query")}${box(170,34,110,34,"chunk")}
 ${box(20,100,110,34,"encoder")}${box(170,100,110,34,"encoder")}
@@ -34,7 +34,7 @@ ${arr('ah-rag4','M490 68 L490 98')}${arr('ah-rag4','M490 134 L490 164')}
 </svg>`;
 
 /* failure diagnosis tree */
-let diagSVG=`<svg width="650" height="250" viewBox="0 0 650 250" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-rag5')}
+let diagSVG=`<svg width="650" height="250" viewBox="0 0 650 250" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-rag5')}
 ${box(215,6,220,38,"Answer is wrong",false,17)}
 ${box(115,74,420,38,"Is the gold chunk in the retrieved context ?",false,17)}
 ${arr('ah-rag5','M325 44 L325 72')}${arr('ah-rag5','M220 112 L160 146')}${arr('ah-rag5','M430 112 L490 146')}

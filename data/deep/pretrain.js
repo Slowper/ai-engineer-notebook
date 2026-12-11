@@ -1,7 +1,7 @@
 /* Deep dives — Tokenizers + Pre-training (parent: pretrain). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
-const box=(x,y,w,h,t,sub,hl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?'#fde8f3':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2.2"/>`+
+const INK="#111111", PINK="#111111";
+const box=(x,y,w,h,t,sub,hl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?'#ededf0':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2.2"/>`+
   `<text x="${x+w/2}" y="${y+(sub?h/2-2:h/2+6)}" font-size="16" text-anchor="middle" font-weight="700">${t}</text>`+
   (sub?`<text x="${x+w/2}" y="${y+h/2+16}" font-size="12.5" text-anchor="middle">${sub}</text>`:'');
 
@@ -10,7 +10,7 @@ const pipeSVG = (()=>{
   const W=135, G=30, X0=15, H=56;
   const r1=[["Crawl","Common Crawl WARCs"],["URL filter","adult / spam blocklists"],["Extract text","HTML → text"],["Language ID","fastText, keep en"]];
   const r2=[["Quality filter","rules + classifier"],["MinHash dedup","near-duplicates out"],["PII removal","emails, IPs masked"],["Mix + tokenize","domain weights"]];
-  let s=`<svg width="660" height="200" viewBox="0 0 660 200" font-family="Kalam" fill="${INK}" stroke-linecap="round">
+  let s=`<svg width="660" height="200" viewBox="0 0 660 200" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">
   <defs><marker id="ah-pre1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
   r1.forEach((b,i)=>{ s+=box(X0+i*(W+G),15,W,H,b[0],b[1]); });
   r2.forEach((b,i)=>{ const x=X0+(3-i)*(W+G); s+=box(x,125,W,H,b[0],b[1],i===3); });
@@ -23,15 +23,15 @@ const pipeSVG = (()=>{
 /* tokens per parameter, log scale */
 const tppSVG = (()=>{
   const x0=190, dec=118, rows=[["GPT-3 175B","300B tok",1.7],["Chinchilla 70B","1.4T tok",20],["Llama 2 7B","2T tok",286],["Llama 3 8B","15T tok",1875]];
-  let s=`<svg width="660" height="205" viewBox="0 0 660 205" font-family="Kalam" fill="${INK}">`;
-  [1,10,100,1000].forEach((v,i)=>{ const x=x0+i*dec; s+=`<line x1="${x}" y1="10" x2="${x}" y2="168" stroke="#c9cde6" stroke-width="1"/><text x="${x}" y="186" font-size="13" text-anchor="middle">${v}</text>`; });
+  let s=`<svg width="660" height="205" viewBox="0 0 660 205" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
+  [1,10,100,1000].forEach((v,i)=>{ const x=x0+i*dec; s+=`<line x1="${x}" y1="10" x2="${x}" y2="168" stroke="#d4d4d8" stroke-width="1"/><text x="${x}" y="186" font-size="13" text-anchor="middle">${v}</text>`; });
   rows.forEach((r,i)=>{ const y=18+i*38, w=dec*Math.log10(r[2]);
     s+=`<text x="${x0-12}" y="${y+12}" font-size="14.5" text-anchor="end" font-weight="700">${r[0]}</text><text x="${x0-12}" y="${y+27}" font-size="12" text-anchor="end">${r[1]}</text>`;
-    s+=`<rect x="${x0}" y="${y+2}" width="${w}" height="24" rx="5" fill="${i===1?'#fde8f3':'#fff'}" stroke="${i===1?PINK:INK}" stroke-width="2"/>`;
+    s+=`<rect x="${x0}" y="${y+2}" width="${w}" height="24" rx="5" fill="${i===1?'#ededf0':'#fff'}" stroke="${i===1?PINK:INK}" stroke-width="2"/>`;
     s+=`<text x="${x0+w+8}" y="${y+20}" font-size="14">${r[2].toLocaleString('en-US')}</text>`; });
   const xc=x0+dec*Math.log10(20);
   s+=`<line x1="${xc}" y1="8" x2="${xc}" y2="168" stroke="${PINK}" stroke-width="2" stroke-dasharray="5 4"/>`;
-  s+=`<text x="${x0+1.5*dec}" y="202" font-size="13" text-anchor="middle">tokens per parameter (log scale) · pink line = Chinchilla 20</text></svg>`;
+  s+=`<text x="${x0+1.5*dec}" y="202" font-size="13" text-anchor="middle">tokens per parameter (log scale) · dashed line = Chinchilla 20</text></svg>`;
   return s;
 })();
 
@@ -40,10 +40,10 @@ const lrSVG = (()=>{
   const X=60, Y=20, W=560, H=130, T=100, Tw=8, mn=0.1;
   const lr=t=> t<Tw ? t/Tw : mn+0.5*(1-mn)*(1+Math.cos(Math.PI*(t-Tw)/(T-Tw)));
   let d=""; for(let t=0;t<=T;t+=0.5){ d+=(t?" L":"M")+(X+W*t/T).toFixed(1)+" "+(Y+H*(1-lr(t))).toFixed(1); }
-  return `<svg width="660" height="200" viewBox="0 0 660 200" font-family="Kalam" fill="${INK}" stroke-linecap="round">
+  return `<svg width="660" height="200" viewBox="0 0 660 200" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">
   <line x1="${X}" y1="${Y+H}" x2="${X+W+10}" y2="${Y+H}" stroke="${INK}" stroke-width="2"/><line x1="${X}" y1="${Y-8}" x2="${X}" y2="${Y+H}" stroke="${INK}" stroke-width="2"/>
   <text x="${X-8}" y="${Y+5}" font-size="13" text-anchor="end">max</text><text x="${X-8}" y="${Y+H*(1-mn)+5}" font-size="13" text-anchor="end">min</text>
-  <line x1="${X}" y1="${Y+H*(1-mn)}" x2="${X+W}" y2="${Y+H*(1-mn)}" stroke="#c9cde6" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="${X}" y1="${Y+H*(1-mn)}" x2="${X+W}" y2="${Y+H*(1-mn)}" stroke="#d4d4d8" stroke-width="1.5" stroke-dasharray="4 4"/>
   <path d="${d}" fill="none" stroke="${PINK}" stroke-width="2.6"/>
   <text x="${X+W*Tw/T+8}" y="${Y+H*0.6}" font-size="13">warmup</text>
   <text x="${X+W*0.56}" y="${Y+H*0.24}" font-size="14">cosine decay</text>

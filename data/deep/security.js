@@ -1,16 +1,16 @@
 /* Deep dives — AI Security (parent: security). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
+const INK="#111111", PINK="#111111";
 const mk = id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 function box(x,y,w,h,label,o={}){
   const lines = Array.isArray(label)?label:[label], fs=o.fs||14, lh=fs+3;
   const y0 = y + h/2 - (lines.length-1)*lh/2 + fs*0.35;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.hl?'#fde8f3':'#fff'}" stroke="${o.hl?PINK:INK}" stroke-width="${o.hl?2.5:2}"${o.dash?' stroke-dasharray="6 5"':''}/>`+
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.hl?'#ededf0':'#fff'}" stroke="${o.hl?PINK:INK}" stroke-width="${o.hl?2.5:2}"${o.dash?' stroke-dasharray="6 5"':''}/>`+
     lines.map((t,i)=>`<text x="${x+w/2}" y="${y0+i*lh}" font-size="${fs}" text-anchor="middle"${o.bold&&i===0?' font-weight="700"':''}>${t}</text>`).join('');
 }
 
 /* indirect injection flow */
-const injSVG = `<svg width="660" height="255" viewBox="0 0 660 255" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-sec1')}
+const injSVG = `<svg width="660" height="255" viewBox="0 0 660 255" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-sec1')}
   ${box(5,15,110,46,"Attacker",{fs:16})}
   ${box(175,10,190,56,["poisoned page / email","with hidden text"],{dash:true,fs:15})}
   ${box(485,10,170,50,"attacker's server",{fs:15})}
@@ -31,11 +31,11 @@ const injSVG = `<svg width="660" height="255" viewBox="0 0 660 255" font-family=
 </svg>`;
 
 /* lethal trifecta venn */
-const venn = `<svg width="660" height="300" viewBox="0 0 660 300" font-family="Kalam" fill="${INK}">
+const venn = `<svg width="660" height="300" viewBox="0 0 660 300" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
   <circle cx="275" cy="95" r="82" fill="none" stroke="${INK}" stroke-width="2.5"/>
   <circle cx="385" cy="95" r="82" fill="none" stroke="${INK}" stroke-width="2.5"/>
   <circle cx="330" cy="185" r="82" fill="none" stroke="${INK}" stroke-width="2.5"/>
-  <circle cx="330" cy="125" r="28" fill="#fde8f3" stroke="${PINK}" stroke-width="2.5"/>
+  <circle cx="330" cy="125" r="28" fill="#ededf0" stroke="${PINK}" stroke-width="2.5"/>
   <text x="330" y="131" font-size="17" font-weight="700" text-anchor="middle" fill="${PINK}">exfil</text>
   <text x="185" y="72" font-size="18" text-anchor="end" font-weight="700">Private data</text>
   <text x="185" y="94" font-size="15" text-anchor="end">email, files, DB</text>
@@ -46,7 +46,7 @@ const venn = `<svg width="660" height="300" viewBox="0 0 660 300" font-family="K
 </svg>`;
 
 /* dual LLM pattern */
-const dualSVG = `<svg width="660" height="220" viewBox="0 0 660 220" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-sec3')}
+const dualSVG = `<svg width="660" height="220" viewBox="0 0 660 220" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-sec3')}
   ${box(5,40,70,50,"User",{fs:16})}
   ${box(100,15,170,95,["Privileged LLM","plans + calls tools","never sees","untrusted text"],{fs:15,bold:true})}
   ${box(305,15,125,95,["Controller","plain code","holds $VAR1"],{fs:15,bold:true})}

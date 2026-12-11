@@ -1,6 +1,6 @@
 /* Deep dives — GPUs + Distributed Training (parent: gpus). Hardware numbers are approximate. */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", LIGHT="#dfe3f5";
+const INK="#111111", PINK="#111111", LIGHT="#dfe3f5";
 const mk=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 
 /* roofline, log-log : x = FLOPs/byte 0.1 … 10⁴, y = TFLOPS 0.1 … 2000 */
@@ -8,7 +8,7 @@ const roofSVG = (()=>{
   const X=80, Y=15, W=520, H=170, PEAK=989, BW=3.35;
   const lx=v=>X+W*(Math.log10(v)+1)/5, ly=v=>Y+H*(1-(Math.log10(v)+1)/4.3);
   const ridge=PEAK/BW;
-  let s=`<svg width="660" height="240" viewBox="0 0 660 240" font-family="Kalam" fill="${INK}" stroke-linecap="round">`;
+  let s=`<svg width="660" height="240" viewBox="0 0 660 240" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">`;
   [0.1,1,10,100,1000,10000].forEach(v=>{ s+=`<line x1="${lx(v)}" y1="${Y}" x2="${lx(v)}" y2="${Y+H}" stroke="#e1e4f2" stroke-width="1"/><text x="${lx(v)}" y="${Y+H+18}" font-size="12.5" text-anchor="middle">${v>=1000?v/1000+'K':v}</text>`; });
   [0.1,1,10,100,1000].forEach(v=>{ s+=`<text x="${X-8}" y="${ly(v)+4}" font-size="12.5" text-anchor="end">${v}</text>`; });
   s+=`<line x1="${X}" y1="${Y+H}" x2="${X+W}" y2="${Y+H}" stroke="${INK}" stroke-width="2"/><line x1="${X}" y1="${Y}" x2="${X}" y2="${Y+H}" stroke="${INK}" stroke-width="2"/>`;
@@ -30,28 +30,28 @@ const roofSVG = (()=>{
 /* 16 bytes per param stacked bar */
 const bytesSVG = (()=>{
   const parts=[["bf16 weights",2,0],["bf16 grads",2,0],["fp32 master weights",4,1],["Adam m (fp32)",4,1],["Adam v (fp32)",4,1]];
-  let x=20, s=`<svg width="660" height="110" viewBox="0 0 660 110" font-family="Kalam" fill="${INK}">`;
+  let x=20, s=`<svg width="660" height="110" viewBox="0 0 660 110" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
   parts.forEach(([l,b,opt])=>{ const w=b*38;
-    s+=`<rect x="${x}" y="20" width="${w}" height="44" rx="6" fill="${opt?'#fde8f3':'#fff'}" stroke="${opt?PINK:INK}" stroke-width="2.2"/>`;
+    s+=`<rect x="${x}" y="20" width="${w}" height="44" rx="6" fill="${opt?'#ededf0':'#fff'}" stroke="${opt?PINK:INK}" stroke-width="2.2"/>`;
     s+=`<text x="${x+w/2}" y="${b===2?40:47}" font-size="${b===2?13:14}" text-anchor="middle" font-weight="700">${b} B</text>`;
     if(b===2) s+=`<text x="${x+w/2}" y="56" font-size="11" text-anchor="middle">${l.split(' ')[1]}</text>`;
     else s+=`<text x="${x+w/2}" y="84" font-size="12.5" text-anchor="middle">${l}</text>`;
     x+=w; });
   s+=`<text x="96" y="84" font-size="12.5" text-anchor="middle">bf16 (4 B)</text>`;
-  s+=`<text x="${20+10*38}" y="104" font-size="13" text-anchor="middle" fill="${PINK}">optimizer side = 12 B / param (pink)</text></svg>`;
+  s+=`<text x="${20+10*38}" y="104" font-size="13" text-anchor="middle" fill="${PINK}">optimizer side = 12 B / param (shaded)</text></svg>`;
   return s;
 })();
 
 /* bit layouts */
 const bitsSVG = (()=>{
   const fm=[["fp32",8,23],["bf16",8,7],["fp16",5,10],["fp8 E4M3",4,3],["fp8 E5M2",5,2]], P=17, X0=96;
-  let s=`<svg width="660" height="200" viewBox="0 0 660 200" font-family="Kalam" fill="${INK}">`;
+  let s=`<svg width="660" height="200" viewBox="0 0 660 200" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
   fm.forEach(([n,e,m],r)=>{ const y=10+r*36; let x=X0;
     s+=`<text x="${X0-10}" y="${y+18}" font-size="14.5" text-anchor="end" font-weight="700">${n}</text>`;
     const cell=(c,stroke)=>{ s+=`<rect x="${x}" y="${y}" width="${P-2}" height="24" rx="3" fill="${c}" stroke="${stroke}" stroke-width="1.4"/>`; x+=P; };
-    cell('#fde8f3',PINK); for(let i=0;i<e;i++) cell(LIGHT,INK); for(let i=0;i<m;i++) cell('#fff',INK);
+    cell('#ededf0',PINK); for(let i=0;i<e;i++) cell(LIGHT,INK); for(let i=0;i<m;i++) cell('#fff',INK);
     s+=`<text x="${x+6}" y="${y+18}" font-size="12.5">1 + ${e} + ${m}</text>`; });
-  s+=`<rect x="${X0}" y="188" width="12" height="10" fill="#fde8f3" stroke="${PINK}"/><text x="${X0+18}" y="197" font-size="12.5">sign</text>`;
+  s+=`<rect x="${X0}" y="188" width="12" height="10" fill="#ededf0" stroke="${PINK}"/><text x="${X0+18}" y="197" font-size="12.5">sign</text>`;
   s+=`<rect x="${X0+70}" y="188" width="12" height="10" fill="${LIGHT}" stroke="${INK}"/><text x="${X0+88}" y="197" font-size="12.5">exponent = range</text>`;
   s+=`<rect x="${X0+215}" y="188" width="12" height="10" fill="#fff" stroke="${INK}"/><text x="${X0+233}" y="197" font-size="12.5">mantissa = precision</text></svg>`;
   return s;
@@ -60,14 +60,14 @@ const bitsSVG = (()=>{
 /* GPipe schedule : p = 4 stages, m = 4 micro-batches */
 const pipeSVG = (()=>{
   const p=4, m=4, C=34, X0=80, Y0=12, R=30;
-  let s=`<svg width="660" height="175" viewBox="0 0 660 175" font-family="Kalam" fill="${INK}">`;
+  let s=`<svg width="660" height="175" viewBox="0 0 660 175" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
   const T=2*(m+p-1);
   for(let st=0;st<p;st++){ const y=Y0+st*R;
     s+=`<text x="${X0-10}" y="${y+18}" font-size="13.5" text-anchor="end">GPU ${st+1}</text>`;
     for(let t=0;t<T;t++){ let lab='', kind=0;
       const f=t-st; if(f>=0&&f<m){lab='F'+(f+1);kind=1;}
       const tb=t-(m+p-1), b=tb-(p-1-st); if(tb>=0&&b>=0&&b<m){lab='B'+(m-b);kind=2;}
-      s+=`<rect x="${X0+t*C}" y="${y}" width="${C-3}" height="${R-5}" rx="4" fill="${kind===1?'#fff':kind===2?'#fde8f3':'#eceef6'}" stroke="${kind===2?PINK:kind?INK:'#c9cde6'}" stroke-width="${kind?1.8:1}"${kind?'':' stroke-dasharray="3 3"'}/>`;
+      s+=`<rect x="${X0+t*C}" y="${y}" width="${C-3}" height="${R-5}" rx="4" fill="${kind===1?'#fff':kind===2?'#ededf0':'#f4f4f5'}" stroke="${kind===2?PINK:kind?INK:'#d4d4d8'}" stroke-width="${kind?1.8:1}"${kind?'':' stroke-dasharray="3 3"'}/>`;
       if(lab) s+=`<text x="${X0+t*C+(C-3)/2}" y="${y+17}" font-size="12.5" text-anchor="middle">${lab}</text>`; } }
   s+=`<text x="${X0}" y="${Y0+p*R+18}" font-size="13">grey dashed = bubble (idle GPU) · F = forward, B = backward of micro-batch i</text>`;
   s+=`<text x="${X0}" y="${Y0+p*R+38}" font-size="13">p = 4 stages, m = 4 micro-batches → idle fraction 3 / 7 ≈ 43 %</text></svg>`;
@@ -75,12 +75,12 @@ const pipeSVG = (()=>{
 })();
 
 /* FlashAttention : tiles move HBM → SRAM */
-const flashSVG = `<svg width="660" height="215" viewBox="0 0 660 215" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-gpu5')}
+const flashSVG = `<svg width="660" height="215" viewBox="0 0 660 215" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-gpu5')}
   <rect x="10" y="20" width="260" height="175" rx="10" fill="#fff" stroke="${INK}" stroke-width="2.4"/>
   <text x="140" y="44" font-size="16" font-weight="700" text-anchor="middle">HBM — big, slow (~80 GB)</text>
-  ${["Q","K","V","O"].map((t,i)=>`<rect x="${28+i*60}" y="62" width="48" height="110" rx="6" fill="${i===3?'#fde8f3':'#fff'}" stroke="${i===3?PINK:INK}" stroke-width="2"/><text x="${52+i*60}" y="122" font-size="18" text-anchor="middle">${t}</text>`).join('')}
+  ${["Q","K","V","O"].map((t,i)=>`<rect x="${28+i*60}" y="62" width="48" height="110" rx="6" fill="${i===3?'#ededf0':'#fff'}" stroke="${i===3?PINK:INK}" stroke-width="2"/><text x="${52+i*60}" y="122" font-size="18" text-anchor="middle">${t}</text>`).join('')}
   ${[0,1,2].map(j=>`<rect x="88" y="${62+j*37}" width="48" height="36" rx="0" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/><rect x="148" y="${62+j*37}" width="48" height="36" fill="none" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3"/>`).join('')}
-  <rect x="400" y="40" width="250" height="135" rx="10" fill="#fde8f3" stroke="${PINK}" stroke-width="2.4"/>
+  <rect x="400" y="40" width="250" height="135" rx="10" fill="#ededf0" stroke="${PINK}" stroke-width="2.4"/>
   <text x="525" y="64" font-size="16" font-weight="700" text-anchor="middle">SRAM — tiny, fast (per SM)</text>
   <text x="525" y="92" font-size="14" text-anchor="middle">tile Qᵢ · tile Kⱼ · tile Vⱼ</text>
   <text x="525" y="116" font-size="14" text-anchor="middle">Sᵢⱼ = Qᵢ Kⱼᵀ / √d  (small block)</text>

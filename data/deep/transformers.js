@@ -1,11 +1,11 @@
 /* Deep dives — Transformers (parent: transformers). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", PFILL="#fde8f3", SOFT="#3a4590";
+const INK="#111111", PINK="#111111", PFILL="#ededf0", SOFT="#52525b";
 const mk = id => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 const rbox = (x,y,w,h,label,hl,fs) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?PFILL:'#fff'}" stroke="${hl?PINK:INK}" stroke-width="${hl?2.5:2}"/><text x="${x+w/2}" y="${y+h/2+6}" font-size="${fs||16}" text-anchor="middle">${label}</text>`;
 
 /* ---------- 1. embedding lookup ---------- */
-let embSVG = `<svg width="650" height="230" viewBox="0 0 650 230" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-tf1')}`;
+let embSVG = `<svg width="650" height="230" viewBox="0 0 650 230" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-tf1')}`;
 const toks=[["\"The\"","id 464"],["\" cat\"","id 3797"],["\" sat\"","id 3332"]], rowsHL=[2,5,8];
 toks.forEach(([t,id],i)=>{ embSVG += rbox(10,30+i*60,70,36,t,false,15)+`<text x="92" y="${53+i*60}" font-size="13" fill="${SOFT}">${id}</text>`; });
 for(let r=0;r<10;r++){ const on=rowsHL.includes(r);
@@ -22,7 +22,7 @@ embSVG += `<text x="495" y="48" font-size="14" text-anchor="middle">token vector
 
 /* ---------- 2. attention weights heat grid (causal) ---------- */
 const W=[[1,0,0],[0.330,0.670,0],[0.248,0.248,0.503]];
-let attSVG = `<svg width="600" height="175" viewBox="0 0 600 175" font-family="Kalam" fill="${INK}">
+let attSVG = `<svg width="600" height="175" viewBox="0 0 600 175" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
   <text x="160" y="16" font-size="14" text-anchor="middle">attends to (keys) →</text>`;
 ["t1","t2","t3"].forEach((t,j)=>{ attSVG += `<text x="${100+j*60}" y="36" font-size="14" text-anchor="middle">${t}</text><text x="40" y="${70+j*44}" font-size="14" text-anchor="middle">${t}</text>`; });
 W.forEach((row,i)=>row.forEach((v,j)=>{ const masked=j>i;
@@ -35,7 +35,7 @@ attSVG += `<text x="300" y="70" font-size="15">row = one query token</text>
 
 /* ---------- 3. causal mask grid ---------- */
 const words=["The","cat","sat","on","the"];
-let maskSVG = `<svg width="600" height="230" viewBox="0 0 600 230" font-family="Kalam" fill="${INK}">`;
+let maskSVG = `<svg width="600" height="230" viewBox="0 0 600 230" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
 words.forEach((w,j)=>{ maskSVG += `<text x="${115+j*40}" y="22" font-size="14" text-anchor="middle">${w}</text><text x="70" y="${50+j*40}" font-size="14" text-anchor="end">${w}</text>`; });
 for(let i=0;i<5;i++) for(let j=0;j<5;j++){ const ok=j<=i;
   maskSVG += `<rect x="${96+j*40}" y="${30+i*40}" width="38" height="38" rx="4" fill="${ok?PFILL:'#fff'}" stroke="${ok?PINK:INK}" stroke-width="${ok?2:1.3}"/>`+
@@ -47,7 +47,7 @@ maskSVG += `<text x="320" y="70" font-size="15">add this to the scores</text>
   <text x="320" y="190" font-size="14" fill="${SOFT}">"sat" sees The, cat, sat — never "on"</text></svg>`;
 
 /* ---------- 4. pre-norm block on the residual stream ---------- */
-const blockSVG = `<svg width="660" height="200" viewBox="0 0 660 200" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-tf4')}
+const blockSVG = `<svg width="660" height="200" viewBox="0 0 660 200" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-tf4')}
   <path d="M20 150 H640" stroke="${PINK}" stroke-width="5" opacity=".55"/>
   <text x="330" y="190" font-size="14" text-anchor="middle" fill="${PINK}">residual stream x : (B, T, C) — flows straight through</text>
   <text x="22" y="140" font-size="15">x</text><text x="619" y="136" font-size="15">out</text>
@@ -74,12 +74,12 @@ function heads(x0, nkv, title, sub){
   s+=`<text x="${x0+95}" y="146" font-size="14" text-anchor="middle">${sub}</text>`;
   return s;
 }
-const gqaSVG = `<svg width="650" height="175" viewBox="0 0 650 175" font-family="Kalam" fill="${INK}">
+const gqaSVG = `<svg width="650" height="175" viewBox="0 0 650 175" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
   ${heads(10,8,'MHA','8 Q · 8 KV heads')}${heads(230,2,'GQA','8 Q · 2 KV (groups of 4)')}${heads(450,1,'MQA','8 Q · 1 KV head')}
-  <text x="325" y="170" font-size="13" text-anchor="middle" fill="${SOFT}">white = query heads · pink = key/value heads (what the KV cache stores)</text></svg>`;
+  <text x="325" y="170" font-size="13" text-anchor="middle" fill="${SOFT}">white = query heads · shaded = key/value heads (what the KV cache stores)</text></svg>`;
 
 /* ---------- 6. MoE router ---------- */
-let moeSVG = `<svg width="650" height="215" viewBox="0 0 650 215" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-tf6')}
+let moeSVG = `<svg width="650" height="215" viewBox="0 0 650 215" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-tf6')}
   ${rbox(10,80,80,36,'token x')}${rbox(130,80,90,36,'router')}`;
 const gates={1:"0.7",6:"0.3"};
 for(let e=0;e<8;e++){ const y=8+e*23, on=e in gates;

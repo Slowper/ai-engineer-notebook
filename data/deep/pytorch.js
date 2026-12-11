@@ -1,6 +1,6 @@
 /* Deep dives — Deep Learning + PyTorch (parent: pytorch). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", PFILL="#fde8f3";
+const INK="#111111", PINK="#111111", PFILL="#ededf0";
 
 /* ---------- norm axes: rows = tokens / samples, cols = features ---------- */
 function normGrid(x0, title, sub, mode){
@@ -13,12 +13,12 @@ function normGrid(x0, title, sub, mode){
   s+=`<text x="${x0+C*c/2}" y="${y0+R*c+20}" font-size="14" text-anchor="middle">${sub}</text>`;
   return s;
 }
-const normSVG = `<svg width="640" height="195" viewBox="0 0 640 195" font-family="Kalam" fill="${INK}">
+const normSVG = `<svg width="640" height="195" viewBox="0 0 640 195" font-family="Balsamiq Sans, sans-serif" fill="${INK}">
   <text x="14" y="96" font-size="14" transform="rotate(-90 14 96)" text-anchor="middle">batch / tokens</text>
   ${normGrid(40,'BatchNorm','stats per feature, over the batch','col')}
   ${normGrid(250,'LayerNorm','stats per token, over features','row')}
   ${normGrid(460,'RMSNorm','per token, scale only','row')}
-  <text x="320" y="186" font-size="14" text-anchor="middle" fill="#3a4590">rows = samples or tokens · columns = features (C) · pink = one shared mean / scale</text>
+  <text x="320" y="186" font-size="14" text-anchor="middle" fill="#52525b">rows = samples or tokens · columns = features (C) · shaded = one shared mean / scale</text>
 </svg>`;
 
 window.PAGES = (window.PAGES || []).concat([

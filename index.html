@@ -3,43 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Engineer Journey — Notebook</title>
-<meta name="description" content="A handwritten-style study system for becoming a top AI engineer and model builder.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📓</text></svg>">
+<title>AI Engineer Journey — Visual Study Notes</title>
+<meta name="description" content="Clean visual concept sheets for becoming a top AI engineer and model builder.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='14' fill='%23111'/><text x='50' y='67' font-size='48' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='700'>AI</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<button id="menu" aria-label="Open pages">☰ Pages</button>
+<div id="backdrop"></div>
 <aside id="side">
-  <h1>AI Engineer Journey</h1>
-  <div class="sub">From apps → to building models</div>
-  <div id="prog"><i></i></div>
-  <div id="progt"></div>
-  <input id="q" placeholder="Search notes… (/)" autocomplete="off">
-  <div id="toc"></div>
+  <div class="brand">
+    <div class="brand-row">
+      <h1>AI Engineer</h1>
+      <button id="closeSide" aria-label="Close menu">✕</button>
+    </div>
+    <div class="sub">Visual notes · apps to models</div>
+    <div id="prog"><i></i></div>
+    <div id="progt"></div>
+  </div>
+  <div class="controls">
+    <input id="q" placeholder="Search 88 pages… (/)" autocomplete="off">
+    <div class="filters" role="tablist" aria-label="Track filter">
+      <button class="fbtn on" data-f="all">All</button>
+      <button class="fbtn" data-f="b">Track B</button>
+      <button class="fbtn" data-f="a">Track A</button>
+    </div>
+  </div>
+  <nav id="toc" aria-label="Pages"></nav>
   <div class="sidefoot">
-    <button id="exportBtn">⤓ Export my notes</button>
-    <label class="importlbl">⤒ Import<input type="file" id="importFile" accept="application/json" hidden></label>
+    <button id="exportBtn">Export notes</button>
+    <label class="importlbl">Import<input type="file" id="importFile" accept="application/json" hidden></label>
   </div>
 </aside>
-<main id="main">
-  <div class="tools">
-    <span class="keys">← → pages · / search</span>
-    <button id="printBtn">🖨 Print / Save all as PDF</button>
-  </div>
-  <div id="pageWrap"></div>
-  <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
-</main>
 
-<!-- Content lives in /data. Each file appends pages to window.PAGES, in order. -->
+<div id="shell">
+  <header id="topbar">
+    <button id="menu" aria-label="Open menu">☰</button>
+    <div id="crumb"></div>
+    <div class="top-actions">
+      <button id="topPrev" title="Previous (←)">←</button>
+      <button id="topNext" title="Next (→)">→</button>
+      <button id="printBtn" title="Print or Save PDF">Print / PDF</button>
+    </div>
+  </header>
+  <main id="main">
+    <div id="pageWrap"></div>
+    <div class="nav">
+      <button id="prev">← Previous</button>
+      <span class="hint">← → navigate · / search</span>
+      <button id="next">Next →</button>
+    </div>
+  </main>
+</div>
+
+<!-- Content lives in /data. Each file appends pages to window.PAGES. -->
 <script src="data/00-start.js"></script>
 <script src="data/10-track-b.js"></script>
 <script src="data/20-track-a.js"></script>
 <script src="data/90-capstone.js"></script>
-<!-- Deep dives: concept pages nested under each topic -->
 <script src="data/deep/math.js"></script>
 <script src="data/deep/pytorch.js"></script>
 <script src="data/deep/transformers.js"></script>

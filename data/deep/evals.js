@@ -1,28 +1,28 @@
 /* Deep dives — LLM Evaluations (parent: evals). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
+const INK="#111111", PINK="#111111";
 const mk = id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 /* box helper: label may be an array of lines */
 function box(x,y,w,h,label,o={}){
   const lines = Array.isArray(label)?label:[label], fs=o.fs||14, lh=fs+3;
   const y0 = y + h/2 - (lines.length-1)*lh/2 + fs*0.35;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.hl?'#fde8f3':'#fff'}" stroke="${o.hl?PINK:INK}" stroke-width="${o.hl?2.5:2}"${o.dash?' stroke-dasharray="6 5"':''}/>`+
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.hl?'#ededf0':'#fff'}" stroke="${o.hl?PINK:INK}" stroke-width="${o.hl?2.5:2}"${o.dash?' stroke-dasharray="6 5"':''}/>`+
     lines.map((t,i)=>`<text x="${x+w/2}" y="${y0+i*lh}" font-size="${fs}" text-anchor="middle">${t}</text>`).join('');
 }
 
 /* error analysis: tally bar chart (illustrative) */
 const tally = [["Stale / wrong doc retrieved",14],["Invented a policy detail",9],["Ignored the JSON format",6],["No hand-off to a human",5],["Wrong tone",3]];
-let tallySVG = `<svg width="640" height="${tally.length*34+40}" viewBox="0 0 640 ${tally.length*34+40}" font-family="Kalam" fill="${INK}">`;
+let tallySVG = `<svg width="640" height="${tally.length*34+40}" viewBox="0 0 640 ${tally.length*34+40}" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
 tally.forEach(([lab,n],i)=>{
   const y=10+i*34;
   tallySVG += `<text x="230" y="${y+19}" font-size="15" text-anchor="end">${lab}</text>`+
-    `<rect x="242" y="${y}" width="${n*24}" height="24" rx="5" fill="${i===0?'#fde8f3':'#fff'}" stroke="${i===0?PINK:INK}" stroke-width="2"/>`+
+    `<rect x="242" y="${y}" width="${n*24}" height="24" rx="5" fill="${i===0?'#ededf0':'#fff'}" stroke="${i===0?PINK:INK}" stroke-width="2"/>`+
     `<text x="${250+n*24}" y="${y+18}" font-size="15">${n}</text>`;
 });
 tallySVG += `<text x="320" y="${tally.length*34+32}" font-size="13" text-anchor="middle">100 traces read · 34 failed · one trace can carry 2 tags</text></svg>`;
 
 /* CI gate */
-const ciSVG = `<svg width="620" height="210" viewBox="0 0 620 210" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-ev4')}
+const ciSVG = `<svg width="620" height="210" viewBox="0 0 620 210" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-ev4')}
   ${box(5,60,95,50,"PR opened",{fs:15})}
   ${box(125,60,100,50,"run evals",{fs:15})}
   ${box(250,60,105,50,["compare to","baseline"],{fs:15})}

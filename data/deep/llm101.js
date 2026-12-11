@@ -1,15 +1,15 @@
 /* Deep dives — LLM APIs + Prompt Engineering (parent: llm101). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b", PFILL="#fde8f3";
+const INK="#111111", PINK="#111111", PFILL="#ededf0";
 const box=(x,y,w,h,t,hl,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?PFILL:'#fff'}" stroke="${hl?PINK:INK}" stroke-width="${hl?2.5:2}"/><text x="${x+w/2}" y="${y+h/2+5}" font-size="${fs||15}" text-anchor="middle">${t}</text>`;
 
 /* context window budget: 128k stacked bar */
 const SEG=[["system + tools",6,false],["retrieved docs",40,false],["chat history",50,false],["user msg",2,false],["output reserve",8,true],["free",22,false]];
-let budget=`<svg width="650" height="175" viewBox="0 0 650 175" font-family="Kalam" fill="${INK}">`;
+let budget=`<svg width="650" height="175" viewBox="0 0 650 175" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
 { let x=20; const S=600/128;
   SEG.forEach(([n,k,hl],i)=>{
     const w=k*S;
-    budget+=`<rect x="${x}" y="60" width="${w}" height="46" fill="${hl?PFILL:(n==='free'?'#fff':(i%2?'#e9ebf7':'#fff'))}" stroke="${hl?PINK:INK}" stroke-width="2" ${n==='free'?'stroke-dasharray="6 4"':''}/>`;
+    budget+=`<rect x="${x}" y="60" width="${w}" height="46" fill="${hl?PFILL:(n==='free'?'#fff':(i%2?'#f4f4f5':'#fff'))}" stroke="${hl?PINK:INK}" stroke-width="2" ${n==='free'?'stroke-dasharray="6 4"':''}/>`;
     if(w>90) budget+=`<text x="${x+w/2}" y="80" font-size="16" text-anchor="middle">${n}</text><text x="${x+w/2}" y="99" font-size="16" text-anchor="middle">${k}k</text>`;
     else { const up=i%2===0, cx=x+w/2;
       const anchor = cx<120?'start':(cx>520?'end':'middle'), tx = anchor==='start'?20:(anchor==='end'?630:cx);
@@ -21,7 +21,7 @@ let budget=`<svg width="650" height="175" viewBox="0 0 650 175" font-family="Kal
 /* function-calling loop as a 3-lane sequence */
 const ah='marker-end="url(#ah-api3)"';
 const lanes=[["Your app",90],["LLM API",330],["Your tool code",560]];
-let fc=`<svg width="650" height="300" viewBox="0 0 650 300" font-family="Kalam" fill="${INK}" stroke-linecap="round">
+let fc=`<svg width="650" height="300" viewBox="0 0 650 300" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">
 <defs><marker id="ah-api3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 lanes.forEach(([n,x],i)=>{ fc+=box(x-70,8,140,36,n,i===1)+`<path d="M${x} 44 L${x} 292" stroke="${INK}" stroke-width="1.5" stroke-dasharray="5 5"/>`; });
 const msg=(y,x1,x2,t,hl,tx)=>`<path d="M${x1} ${y} L${x2} ${y}" stroke="${hl?PINK:INK}" stroke-width="2.2" fill="none" ${ah}/><text x="${tx||(x1+x2)/2}" y="${y-8}" font-size="16" text-anchor="middle" ${hl?`fill="${PINK}" font-weight="700"`:''}>${t}</text>`;

@@ -1,16 +1,16 @@
 /* Deep dives — Inference, Quantization + Serving (parent: inference). Hardware numbers are approximate. */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
+const INK="#111111", PINK="#111111";
 const mk=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
-const rbox=(x,y,w,h,t,hl,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${hl?'#fde8f3':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2+5}" font-size="${fs||14}" text-anchor="middle">${t}</text>`;
+const rbox=(x,y,w,h,t,hl,fs)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${hl?'#ededf0':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2"/><text x="${x+w/2}" y="${y+h/2+5}" font-size="${fs||14}" text-anchor="middle">${t}</text>`;
 
 /* timeline: queue → prefill → decode ticks */
 const timeSVG = (()=>{
-  let s=`<svg width="660" height="175" viewBox="0 0 660 175" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-inf1')}
+  let s=`<svg width="660" height="175" viewBox="0 0 660 175" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-inf1')}
   <line x1="20" y1="110" x2="640" y2="110" stroke="${INK}" stroke-width="2" marker-end="url(#ah-inf1)"/>
   <text x="630" y="132" font-size="13" text-anchor="end">time</text>
   <text x="22" y="40" font-size="13">request</text><path d="M30 46 L30 104" stroke="${INK}" stroke-width="2" marker-end="url(#ah-inf1)"/>
-  <rect x="34" y="78" width="46" height="28" rx="5" fill="#eceef6" stroke="#c9cde6" stroke-dasharray="3 3"/><text x="57" y="97" font-size="12.5" text-anchor="middle">queue</text>
+  <rect x="34" y="78" width="46" height="28" rx="5" fill="#f4f4f5" stroke="#d4d4d8" stroke-dasharray="3 3"/><text x="57" y="97" font-size="12.5" text-anchor="middle">queue</text>
   ${rbox(84,62,170,44,"prefill : whole prompt",true)}
   <text x="169" y="54" font-size="12.5" text-anchor="middle">compute-bound</text>`;
   for(let i=0;i<9;i++){ const x=262+i*38; s+=rbox(x,78,30,28,"t"+(i+1),false,12.5); }
@@ -29,21 +29,21 @@ const batchSVG = (()=>{
     let s=`<text x="${ox+cols*C/2+20}" y="16" font-size="14.5" font-weight="700" text-anchor="middle">${title}</text>`;
     rows.forEach((segs,r)=>{ const y=26+r*R; s+=`<text x="${ox+10}" y="${y+16}" font-size="12" text-anchor="middle">${r+1}</text>`;
       for(let t=0;t<cols;t++){ const seg=segs.find(g=>t>=g[1]&&t<g[1]+g[2]);
-        s+=`<rect x="${ox+22+t*C}" y="${y}" width="${C-3}" height="${R-4}" rx="3" fill="${seg?(seg[3]?'#fde8f3':'#fff'):'#eceef6'}" stroke="${seg?(seg[3]?PINK:INK):'#c9cde6'}" stroke-width="${seg?1.6:1}"${seg?'':' stroke-dasharray="3 3"'}/>`;
+        s+=`<rect x="${ox+22+t*C}" y="${y}" width="${C-3}" height="${R-4}" rx="3" fill="${seg?(seg[3]?'#ededf0':'#fff'):'#f4f4f5'}" stroke="${seg?(seg[3]?PINK:INK):'#d4d4d8'}" stroke-width="${seg?1.6:1}"${seg?'':' stroke-dasharray="3 3"'}/>`;
         if(seg&&t===seg[1]) s+=`<text x="${ox+22+t*C+(C-3)/2}" y="${y+15}" font-size="12" text-anchor="middle">${seg[0]}</text>`; } });
     return s; };
-  let s=`<svg width="660" height="170" viewBox="0 0 660 170" font-family="Kalam" fill="${INK}">`;
+  let s=`<svg width="660" height="170" viewBox="0 0 660 170" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
   s+=panel(0,"static batching",[[["A",0,3]],[["B",0,8]],[["C",0,5]],[["D",0,2]]]);
   s+=panel(330,"continuous batching",[[["A",0,3],["E",3,6,1]],[["B",0,8],["H",8,4,1]],[["C",0,5],["G",5,7,1]],[["D",0,2],["F",2,9,1]]]);
   s+=`<text x="150" y="146" font-size="12.5" text-anchor="middle">E, F, G, H wait until B finishes at step 8</text>`;
   s+=`<text x="480" y="146" font-size="12.5" text-anchor="middle">a new request joins the moment a slot frees</text>`;
-  s+=`<text x="330" y="166" font-size="12.5" text-anchor="middle">grey dashed = idle slot (wasted GPU) · pink = requests admitted mid-flight</text></svg>`;
+  s+=`<text x="330" y="166" font-size="12.5" text-anchor="middle">grey dashed = idle slot (wasted GPU) · shaded = requests admitted mid-flight</text></svg>`;
   return s;
 })();
 
 /* PagedAttention block table */
 const pageSVG = (()=>{
-  let s=`<svg width="660" height="185" viewBox="0 0 660 185" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-inf4')}
+  let s=`<svg width="660" height="185" viewBox="0 0 660 185" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-inf4')}
   <text x="80" y="18" font-size="14" font-weight="700" text-anchor="middle">sequence A (logical)</text>`;
   ["blk 0","blk 1","blk 2"].forEach((b,i)=>{ s+=rbox(30,30+i*46,100,36,b+(i===2?" (part full)":""),false,12.5); });
   s+=`<text x="270" y="18" font-size="14" font-weight="700" text-anchor="middle">block table</text>`;
@@ -51,18 +51,18 @@ const pageSVG = (()=>{
   s+=`<text x="510" y="18" font-size="14" font-weight="700" text-anchor="middle">GPU KV memory (physical blocks)</text>`;
   const used={7:1,2:1,11:1}, other={0:1,4:1,5:1,9:1,13:1};
   for(let i=0;i<16;i++){ const x=390+(i%4)*60, y=30+Math.floor(i/4)*36;
-    s+=`<rect x="${x}" y="${y}" width="52" height="30" rx="4" fill="${used[i]?'#fde8f3':other[i]?'#fff':'#eceef6'}" stroke="${used[i]?PINK:other[i]?INK:'#c9cde6'}" stroke-width="${used[i]||other[i]?1.8:1}"/>`;
+    s+=`<rect x="${x}" y="${y}" width="52" height="30" rx="4" fill="${used[i]?'#ededf0':other[i]?'#fff':'#f4f4f5'}" stroke="${used[i]?PINK:other[i]?INK:'#d4d4d8'}" stroke-width="${used[i]||other[i]?1.8:1}"/>`;
     s+=`<text x="${x+26}" y="${y+20}" font-size="12.5" text-anchor="middle">${i}</text>`; }
   s+=`<g stroke="${INK}" stroke-width="1.8" fill="none" marker-end="url(#ah-inf4)"><path d="M130 48 L213 48"/><path d="M130 94 L213 94"/><path d="M130 140 L213 140"/>
     <path d="M325 48 C 400 30, 520 150, 568 82"/><path d="M325 94 C 360 80, 470 0, 498 30"/><path d="M325 140 C 400 165, 560 160, 598 136"/></g>
-  <text x="510" y="182" font-size="12.5" text-anchor="middle">pink = A's blocks · white = other sequences · grey = free</text></svg>`;
+  <text x="510" y="182" font-size="12.5" text-anchor="middle">shaded = A's blocks · white = other sequences · grey = free</text></svg>`;
   return s;
 })();
 
 /* speculative decoding : draft 4, verify in one pass */
 const specSVG = (()=>{
   const draft=["the","cat","sat","on"], ok=[1,1,1,0];
-  let s=`<svg width="660" height="180" viewBox="0 0 660 180" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-inf5')}
+  let s=`<svg width="660" height="180" viewBox="0 0 660 180" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-inf5')}
   <text x="10" y="40" font-size="14" font-weight="700">small draft</text><text x="10" y="56" font-size="12.5">4 fast steps</text>`;
   draft.forEach((w,i)=>{ s+=rbox(120+i*80,22,68,34,w,false,15); if(i) s+=`<path d="M${120+i*80-11} 39 L${120+i*80-2} 39" stroke="${INK}" stroke-width="1.6" marker-end="url(#ah-inf5)"/>`; });
   s+=rbox(120,82,308,34,"big target model : ONE forward pass over all 4",true,14);

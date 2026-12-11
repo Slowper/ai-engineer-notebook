@@ -1,13 +1,13 @@
 /* Deep dives — Alignment (parent: align). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
-const rbox=(x,y,w,h,t,sub,hl,dash)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?'#fde8f3':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2.2"${dash?' stroke-dasharray="6 5"':''}/>`+
+const INK="#111111", PINK="#111111";
+const rbox=(x,y,w,h,t,sub,hl,dash)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hl?'#ededf0':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2.2"${dash?' stroke-dasharray="6 5"':''}/>`+
   `<text x="${x+w/2}" y="${y+(sub?h/2-2:h/2+6)}" font-size="15.5" text-anchor="middle" font-weight="700">${t}</text>`+
   (sub?`<text x="${x+w/2}" y="${y+h/2+15}" font-size="12.5" text-anchor="middle">${sub}</text>`:'');
 const mk=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 
 /* reward model training pair */
-const rmSVG = `<svg width="660" height="170" viewBox="0 0 660 170" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-al1')}
+const rmSVG = `<svg width="660" height="170" viewBox="0 0 660 170" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-al1')}
   ${rbox(10,60,90,46,"prompt x")}
   ${rbox(140,15,130,46,"y chosen","human preferred",true)}
   ${rbox(140,105,130,46,"y rejected")}
@@ -20,7 +20,7 @@ const rmSVG = `<svg width="660" height="170" viewBox="0 0 660 170" font-family="
     <path d="M450 72 L486 44"/><path d="M450 94 L486 128"/></g></svg>`;
 
 /* PPO: four models */
-const ppoSVG = `<svg width="660" height="268" viewBox="0 0 660 268" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-al2')}
+const ppoSVG = `<svg width="660" height="268" viewBox="0 0 660 268" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-al2')}
   ${rbox(10,92,80,46,"prompt")}
   ${rbox(125,85,130,60,"Policy πθ","trained",true)}
   ${rbox(290,92,95,46,"answer y")}
@@ -36,17 +36,17 @@ const ppoSVG = `<svg width="660" height="268" viewBox="0 0 660 268" font-family=
 /* GRPO group: 4 samples, rewards [1,0,0,1] */
 const grpoSVG = (()=>{
   const r=[1,0,0,1], A=[0.87,-0.87,-0.87,0.87];
-  let s=`<svg width="660" height="215" viewBox="0 0 660 215" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-al3')}
+  let s=`<svg width="660" height="215" viewBox="0 0 660 215" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-al3')}
   ${rbox(10,80,95,46,"prompt q")}
   <text x="300" y="16" font-size="13.5" text-anchor="middle">G = 4 samples</text>
   <text x="400" y="16" font-size="13.5" text-anchor="middle">reward</text>
   <text x="520" y="16" font-size="13.5" text-anchor="middle">advantage A = (r − 0.5) / 0.577</text>
-  <line x1="520" y1="24" x2="520" y2="205" stroke="#c9cde6" stroke-width="1.5"/>`;
+  <line x1="520" y1="24" x2="520" y2="205" stroke="#d4d4d8" stroke-width="1.5"/>`;
   r.forEach((v,i)=>{ const y=26+i*46;
     s+=rbox(240,y,120,36,"answer "+(i+1)+(v?" ✓":" ✗"),null,v===1);
     s+=`<text x="400" y="${y+24}" font-size="16" text-anchor="middle" font-weight="700">${v}</text>`;
     const w=Math.abs(A[i])*70;
-    s+=`<rect x="${A[i]>0?520:520-w}" y="${y+8}" width="${w}" height="20" rx="4" fill="${A[i]>0?'#fde8f3':'#fff'}" stroke="${A[i]>0?PINK:INK}" stroke-width="2"/>`;
+    s+=`<rect x="${A[i]>0?520:520-w}" y="${y+8}" width="${w}" height="20" rx="4" fill="${A[i]>0?'#ededf0':'#fff'}" stroke="${A[i]>0?PINK:INK}" stroke-width="2"/>`;
     s+=`<text x="${A[i]>0?520+w+6:520-w-6}" y="${y+23}" font-size="14" text-anchor="${A[i]>0?'start':'end'}">${A[i]>0?'+':'−'}0.87</text>`;
     s+=`<path d="M105 103 L237 ${y+18}" stroke="${INK}" stroke-width="1.8" fill="none" marker-end="url(#ah-al3)"/>`; });
   return s+`</svg>`;

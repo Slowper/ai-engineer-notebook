@@ -1,16 +1,16 @@
 /* Deep dives — System Design, LLMOps + Platforms (parent: prod). */
 (function(){
-const INK="#1f2a6b", PINK="#d4489b";
+const INK="#111111", PINK="#111111";
 const mk = id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>`;
 function box(x,y,w,h,label,o={}){
   const lines = Array.isArray(label)?label:[label], fs=o.fs||14, lh=fs+3;
   const y0 = y + h/2 - (lines.length-1)*lh/2 + fs*0.35;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.hl?'#fde8f3':'#fff'}" stroke="${o.hl?PINK:INK}" stroke-width="${o.hl?2.5:2}"${o.dash?' stroke-dasharray="6 5"':''}/>`+
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${o.hl?'#ededf0':'#fff'}" stroke="${o.hl?PINK:INK}" stroke-width="${o.hl?2.5:2}"${o.dash?' stroke-dasharray="6 5"':''}/>`+
     lines.map((t,i)=>`<text x="${x+w/2}" y="${y0+i*lh}" font-size="${fs}" text-anchor="middle"${o.bold&&i===0?' font-weight="700"':''}>${t}</text>`).join('');
 }
 
 /* 1. typical LLM app architecture */
-const archSVG = `<svg width="660" height="322" viewBox="0 0 660 322" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-prod1')}
+const archSVG = `<svg width="660" height="322" viewBox="0 0 660 322" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-prod1')}
   ${box(5,118,70,48,"Client",{fs:15})}
   ${box(95,105,115,74,["API gateway","auth ·","rate limit"],{fs:15,bold:true})}
   ${box(230,95,135,94,["Orchestrator","prompt","guardrails"],{fs:15,bold:true})}
@@ -35,11 +35,11 @@ const archSVG = `<svg width="660" height="322" viewBox="0 0 660 322" font-family
 const X = t=>220+t*200;
 const spans = [["POST /chat",0,2.10,0],["input guardrail",0,0.06,1],["retrieve",0.06,0.30,1],["embed query",0.06,0.12,2],["vector search",0.12,0.30,2],["llm.chat  (model X)",0.30,2.00,1,1],["output check",2.00,2.10,1]];
 const RH=34;
-let traceSVG = `<svg width="660" height="${spans.length*RH+50}" viewBox="0 0 660 ${spans.length*RH+50}" font-family="Kalam" fill="${INK}">`;
+let traceSVG = `<svg width="660" height="${spans.length*RH+50}" viewBox="0 0 660 ${spans.length*RH+50}" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
 spans.forEach(([n,a,b,d,hl],i)=>{
   const y=8+i*RH;
   traceSVG += `<text x="${5+d*18}" y="${y+17}" font-size="16">${n}</text>`+
-    `<rect x="${X(a)}" y="${y}" width="${Math.max(X(b)-X(a),5)}" height="23" rx="4" fill="${hl?'#fde8f3':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2"/>`;
+    `<rect x="${X(a)}" y="${y}" width="${Math.max(X(b)-X(a),5)}" height="23" rx="4" fill="${hl?'#ededf0':'#fff'}" stroke="${hl?PINK:INK}" stroke-width="2"/>`;
 });
 const ttfY = 8+5*RH;
 traceSVG += `<line x1="${X(0.7)}" y1="${ttfY-4}" x2="${X(0.7)}" y2="${ttfY+27}" stroke="${PINK}" stroke-width="2.5"/><text x="${X(0.7)+7}" y="${ttfY+17}" font-size="15" fill="${PINK}">first token (TTFT 0.7 s)</text>`;
@@ -49,7 +49,7 @@ traceSVG += `<line x1="${X(0)}" y1="${axY}" x2="${X(2.1)}" y2="${axY}" stroke="$
 traceSVG += `</svg>`;
 
 /* 4. deploy pipeline with rollback */
-const pipeSVG = `<svg width="660" height="285" viewBox="0 0 660 285" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-prod4')}
+const pipeSVG = `<svg width="660" height="285" viewBox="0 0 660 285" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-prod4')}
   ${box(5,25,180,60,["change :","prompt / model / code"],{fs:16})}
   ${box(240,25,170,60,["eval gate","offline, in CI"],{hl:true,fs:16,bold:true})}
   ${box(470,25,185,60,["build image","tag = git sha"],{fs:16})}
@@ -68,7 +68,7 @@ const pipeSVG = `<svg width="660" height="285" viewBox="0 0 660 285" font-family
 </svg>`;
 
 /* 5a. ViT patches */
-let vit = `<svg width="660" height="180" viewBox="0 0 660 180" font-family="Kalam" fill="${INK}" stroke-linecap="round">${mk('ah-prod5')}`;
+let vit = `<svg width="660" height="180" viewBox="0 0 660 180" font-family="Balsamiq Sans, sans-serif" fill="${INK}" stroke-linecap="round">${mk('ah-prod5')}`;
 vit += `<rect x="10" y="12" width="126" height="126" fill="#fff" stroke="${INK}" stroke-width="2.5"/>`;
 for(let i=1;i<14;i++) vit += `<line x1="${10+i*9}" y1="12" x2="${10+i*9}" y2="138" stroke="${INK}" stroke-width="0.6"/><line x1="10" y1="${12+i*9}" x2="136" y2="${12+i*9}" stroke="${INK}" stroke-width="0.6"/>`;
 vit += `<rect x="10" y="12" width="9" height="9" fill="${PINK}"/>`;
@@ -83,13 +83,13 @@ vit += box(359,126,260,40,"Transformer encoder",{fs:15});
 vit += `</svg>`;
 
 /* 5b. CLIP similarity matrix + notes */
-let clip = `<svg width="660" height="225" viewBox="0 0 660 225" font-family="Kalam" fill="${INK}">`;
+let clip = `<svg width="660" height="225" viewBox="0 0 660 225" font-family="Balsamiq Sans, sans-serif" fill="${INK}">`;
 for(let r=0;r<4;r++){
   clip += `<text x="22" y="${66+r*44}" font-size="16" text-anchor="middle">I${r+1}</text>`;
   for(let c=0;c<4;c++){
     if(r===0) clip += `<text x="${62+c*44}" y="28" font-size="16" text-anchor="middle">T${c+1}</text>`;
     const d=r===c;
-    clip += `<rect x="${42+c*44}" y="${40+r*44}" width="40" height="40" rx="5" fill="${d?'#fde8f3':'#fff'}" stroke="${d?PINK:INK}" stroke-width="${d?2.5:1.5}"/>`;
+    clip += `<rect x="${42+c*44}" y="${40+r*44}" width="40" height="40" rx="5" fill="${d?'#ededf0':'#fff'}" stroke="${d?PINK:INK}" stroke-width="${d?2.5:1.5}"/>`;
     if(d) clip += `<text x="${62+c*44}" y="${66+r*44}" font-size="17" text-anchor="middle" fill="${PINK}">✓</text>`;
   }
 }
